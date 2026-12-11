@@ -35,9 +35,9 @@ export const PROMO_CODES: Record<string, PromoCode> = {
  * can read them from one place.
  */
 export const PAYMENT_LINKS: Record<"heroCard" | "digital" | "printed", string> = {
-  heroCard: "",
-  digital: "",
-  printed: "",
+  heroCard: "https://buy.stripe.com/aFa28s9B15Oy7we9Vq0Ny01",
+  digital: "https://buy.stripe.com/4gM7sM5kL4Ku2bUd7C0Ny00",
+  printed: "https://buy.stripe.com/fZubJ214v2CmbMud7C0Ny02",
 };
 
 export const FLAGS = {
