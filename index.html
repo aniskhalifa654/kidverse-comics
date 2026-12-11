@@ -10,6 +10,8 @@
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: #f8fafc; }
     .comic-font { font-family: 'Bangers', cursive; letter-spacing: 0.06em; }
     .comic-border { border: 3px solid #000; box-shadow: 6px 6px 0px #000; }
+    .sample-missing { position: relative; background: repeating-linear-gradient(45deg,#0f172a,#0f172a 10px,#111c33 10px,#111c33 20px); }
+    .sample-missing::after { content: 'Art coming soon'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Bangers', cursive; letter-spacing: .06em; color: #fbbf24; font-size: 1.1rem; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -22,6 +24,7 @@
         <span class="text-2xl comic-font text-amber-400">KidVerse Comics</span>
       </div>
       <nav class="hidden md:flex gap-6 text-sm font-semibold text-slate-300">
+        <a href="#samples" class="hover:text-amber-400">Samples</a>
         <a href="#creator" class="hover:text-amber-400">Create Comic</a>
         <a href="#how-it-works" class="hover:text-amber-400">How It Works</a>
         <a href="#pricing" class="hover:text-amber-400">Pricing</a>
@@ -43,6 +46,89 @@
     <p class="text-slate-300 text-lg max-w-2xl mx-auto">
       Upload one clear photo, pick their powers and villain, choose from 3 custom AI story titles, and get an instant digital PDF or a printed comic shipped to your door.
     </p>
+  </section>
+
+  <!-- Sample Comics -->
+  <section id="samples" class="py-14 px-4 border-t border-slate-800">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-8">
+        <span class="inline-block bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+          Sample Comics
+        </span>
+        <h2 class="text-3xl md:text-5xl comic-font text-white leading-tight mb-3">
+          See What Your Child <span class="text-amber-400">Actually Gets</span>
+        </h2>
+        <p class="text-slate-300">
+          One photo becomes a hero profile, then a full comic book. Here are two complete examples, from photo to final pages.
+        </p>
+        <p class="mt-3 text-xs text-slate-400 bg-slate-900 border border-slate-800 rounded-lg inline-block px-3 py-2">
+          These kids are made with AI to show our process. They are not real customers, and their photos are not real children.
+        </p>
+      </div>
+
+      <!-- Kid picker -->
+      <div id="sampleTabs" class="flex flex-wrap justify-center gap-3 mb-8" role="tablist"></div>
+
+      <!-- Journey -->
+      <div id="sampleStage" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-8 shadow-2xl">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-6">
+          <div>
+            <p id="sampleMeta" class="text-xs font-bold uppercase tracking-wider text-amber-400"></p>
+            <h3 id="sampleTitle" class="text-2xl md:text-3xl comic-font text-white mt-1"></h3>
+          </div>
+          <p id="sampleBlurb" class="text-sm text-slate-300 md:max-w-md md:text-right"></p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr_auto_2.2fr] gap-5 items-start">
+          <!-- Step 1: photo -->
+          <figure>
+            <p class="comic-font text-amber-400 text-xl mb-2">1. The Photo</p>
+            <button type="button" data-zoom="photo" class="sample-zoom block w-full rounded-xl overflow-hidden comic-border bg-slate-950 cursor-zoom-in">
+              <img id="samplePhoto" alt="" class="sample-img w-full aspect-[4/5] object-cover" loading="lazy" />
+            </button>
+            <figcaption class="text-xs text-slate-400 mt-2">One clear face photo is all a parent uploads.</figcaption>
+          </figure>
+
+          <div class="hidden lg:flex items-center justify-center h-full pt-24 text-4xl text-amber-400 comic-font" aria-hidden="true">→</div>
+
+          <!-- Step 2: hero profile -->
+          <figure>
+            <p class="comic-font text-amber-400 text-xl mb-2">2. Hero Profile</p>
+            <button type="button" data-zoom="hero" class="sample-zoom block w-full rounded-xl overflow-hidden comic-border bg-slate-950 cursor-zoom-in">
+              <img id="sampleHero" alt="" class="sample-img w-full aspect-[4/5] object-cover" loading="lazy" />
+            </button>
+            <figcaption id="sampleHeroFacts" class="text-xs text-slate-300 mt-2 space-y-0.5"></figcaption>
+          </figure>
+
+          <div class="hidden lg:flex items-center justify-center h-full pt-24 text-4xl text-amber-400 comic-font" aria-hidden="true">→</div>
+
+          <!-- Step 3: comic pages -->
+          <div>
+            <p class="comic-font text-amber-400 text-xl mb-2">3. Their Comic Book</p>
+            <div id="samplePages" class="grid grid-cols-2 gap-3"></div>
+            <p class="text-xs text-slate-400 mt-2">Tap any page to read it bigger.</p>
+          </div>
+        </div>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
+          <a href="#creator" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3 rounded-xl comic-border transition">
+            Make One Starring Your Child →
+          </a>
+          <span class="text-xs text-slate-400">Hero profile only: $4.99 • Full comic: see options below</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="sampleLightbox" class="hidden fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Sample page viewer">
+      <button type="button" id="lbClose" class="absolute top-4 right-4 bg-amber-400 text-slate-950 font-extrabold rounded-lg px-3 py-1.5 comic-border" aria-label="Close">✕</button>
+      <button type="button" id="lbPrev" class="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 bg-slate-800/90 text-white text-2xl rounded-full w-11 h-11" aria-label="Previous page">‹</button>
+      <figure class="max-w-3xl w-full">
+        <img id="lbImg" alt="" class="max-h-[80vh] mx-auto rounded-lg border-4 border-black" />
+        <figcaption id="lbCaption" class="text-center text-sm text-slate-200 mt-3"></figcaption>
+      </figure>
+      <button type="button" id="lbNext" class="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 bg-slate-800/90 text-white text-2xl rounded-full w-11 h-11" aria-label="Next page">›</button>
+    </div>
   </section>
 
   <!-- Interactive Comic Studio -->
@@ -261,6 +347,150 @@
       document.getElementById('resultsSection').classList.remove('hidden');
       document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
     });
+
+    /* ---------- Sample comics ----------
+       Pictures live in /samples/<folder>/ :
+       photo.jpg, hero.jpg, page-1.jpg ... page-4.jpg
+       To change a sample, edit this list only. */
+    const SAMPLES = [
+      {
+        folder: 'zoe',
+        name: 'Zoe',
+        age: 5,
+        heroName: 'Nova Star',
+        title: 'Zoe and the Lost Rainbow',
+        tone: 'Ages 3–6 • Gentle and fun',
+        blurb: 'All the colors vanish from Sunny Town. Zoe follows a gooey marshmallow trail and finds out the "villain" just wanted a friend.',
+        facts: ['Power: cosmic flight and a star shield', 'Villain: Captain Slimezilla', 'Lesson: kindness wins'],
+        pages: [
+          'The colors drain out of the park, and Zoe’s star suit starts to glow.',
+          'Nova Star flies over Sunny Town and spots a sticky marshmallow trail.',
+          'Captain Slimezilla is holding the colors in a jar… and he is crying.',
+          'Zoe turns her star shield into a slide. They play, and the rainbow comes back.'
+        ]
+      },
+      {
+        folder: 'jayden',
+        name: 'Jayden',
+        age: 9,
+        heroName: 'Captain Volt',
+        title: 'Jayden and the Shadow-Bot Heist',
+        tone: 'Ages 7–10 • More action',
+        blurb: 'Dr. Shadow-Bot steals Metro City’s power core during the science fair. Jayden has lightning speed and one smart idea.',
+        facts: ['Power: lightning speed and thunder bolts', 'Villain: Dr. Shadow-Bot', 'Lesson: think fast, stay calm'],
+        pages: [
+          'The lights go out at the science fair. Shadow-Bot’s drones grab the power core!',
+          'Captain Volt races across the rooftops after the drones.',
+          'Showdown in the clock tower: a whole swarm of drones attacks at once.',
+          'Jayden’s magnet project pulls the drones down. The city lights up again!'
+        ]
+      }
+    ];
+
+    const sampleState = { kid: 0, lbList: [], lbIndex: 0 };
+    const samplePath = (s, file) => `/samples/${s.folder}/${file}`;
+
+    function setSampleImg(img, src, alt) {
+      img.alt = alt;
+      img.classList.remove('opacity-0');
+      img.parentElement.classList.remove('sample-missing');
+      img.onerror = () => {
+        img.removeAttribute('src');
+        img.classList.add('opacity-0');
+        img.parentElement.classList.add('sample-missing');
+      };
+      img.src = src;
+    }
+
+    function renderSampleTabs() {
+      const tabs = document.getElementById('sampleTabs');
+      tabs.innerHTML = '';
+      SAMPLES.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', i === sampleState.kid ? 'true' : 'false');
+        b.className = (i === sampleState.kid
+          ? 'bg-amber-400 text-slate-950 comic-border'
+          : 'bg-slate-900 text-slate-200 border border-slate-700 hover:border-amber-400') +
+          ' font-extrabold px-5 py-2.5 rounded-xl transition';
+        b.textContent = `${s.name}, age ${s.age}`;
+        b.addEventListener('click', () => { sampleState.kid = i; renderSample(); });
+        tabs.appendChild(b);
+      });
+    }
+
+    function renderSample() {
+      const s = SAMPLES[sampleState.kid];
+      renderSampleTabs();
+      document.getElementById('sampleMeta').textContent = s.tone;
+      document.getElementById('sampleTitle').textContent = s.title;
+      document.getElementById('sampleBlurb').textContent = s.blurb;
+      setSampleImg(document.getElementById('samplePhoto'), samplePath(s, 'photo.jpg'),
+        `AI-made sample photo of ${s.name}, age ${s.age} (not a real child)`);
+      setSampleImg(document.getElementById('sampleHero'), samplePath(s, 'hero.jpg'),
+        `${s.name}'s hero profile card as ${s.heroName}`);
+      document.getElementById('sampleHeroFacts').innerHTML =
+        `<span class="block font-bold text-white">${s.name} = ${s.heroName}</span>` +
+        s.facts.map(f => `<span class="block">${f}</span>`).join('');
+
+      const pages = document.getElementById('samplePages');
+      pages.innerHTML = '';
+      sampleState.lbList = s.pages.map((caption, i) => ({
+        src: samplePath(s, `page-${i + 1}.jpg`),
+        caption: `Page ${i + 1}: ${caption}`
+      }));
+      sampleState.lbList.forEach((p, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sample-zoom block rounded-lg overflow-hidden comic-border bg-slate-950 cursor-zoom-in';
+        b.innerHTML = '<img class="sample-img w-full aspect-[2/3] object-cover" loading="lazy" />';
+        setSampleImg(b.querySelector('img'), p.src, p.caption);
+        b.addEventListener('click', () => openLightbox(sampleState.lbList, i));
+        pages.appendChild(b);
+      });
+
+      document.querySelector('[data-zoom="photo"]').onclick = () =>
+        openLightbox([{ src: samplePath(s, 'photo.jpg'), caption: `${s.name}'s photo (AI-made sample, not a real child)` }], 0);
+      document.querySelector('[data-zoom="hero"]').onclick = () =>
+        openLightbox([{ src: samplePath(s, 'hero.jpg'), caption: `${s.name}'s hero profile: ${s.heroName}` }], 0);
+    }
+
+    const lb = document.getElementById('sampleLightbox');
+    function showLightbox() {
+      const item = sampleState.lbList[sampleState.lbIndex];
+      document.getElementById('lbImg').src = item.src;
+      document.getElementById('lbImg').alt = item.caption;
+      document.getElementById('lbCaption').textContent = item.caption;
+      const many = sampleState.lbList.length > 1;
+      document.getElementById('lbPrev').classList.toggle('hidden', !many);
+      document.getElementById('lbNext').classList.toggle('hidden', !many);
+    }
+    function openLightbox(list, index) {
+      sampleState.lbList = list;
+      sampleState.lbIndex = index;
+      showLightbox();
+      lb.classList.remove('hidden');
+      document.getElementById('lbClose').focus();
+    }
+    function closeLightbox() { lb.classList.add('hidden'); renderSample(); }
+    function stepLightbox(d) {
+      const n = sampleState.lbList.length;
+      sampleState.lbIndex = (sampleState.lbIndex + d + n) % n;
+      showLightbox();
+    }
+    document.getElementById('lbClose').addEventListener('click', closeLightbox);
+    document.getElementById('lbPrev').addEventListener('click', () => stepLightbox(-1));
+    document.getElementById('lbNext').addEventListener('click', () => stepLightbox(1));
+    lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
+    document.addEventListener('keydown', (e) => {
+      if (lb.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+
+    renderSample();
   </script>
 </body>
 </html>
