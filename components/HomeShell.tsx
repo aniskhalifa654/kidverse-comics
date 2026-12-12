@@ -6,6 +6,7 @@ import FaqFooter from "@/components/FaqFooter";
 import HeroFlipbook from "@/components/HeroFlipbook";
 import HowItWorksComics from "@/components/HowItWorksComics";
 import LikenessMorph from "@/components/LikenessMorph";
+import SampleKids from "@/components/SampleKids";
 import type { EditionId } from "@/data/sampleComics";
 
 /**
@@ -30,7 +31,7 @@ export default function HomeShell() {
             KidVerse<span className="text-white"> Comics</span>
           </a>
           <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-bold text-slate-300 md:flex">
-            <a className="hover:text-white" href="#flipbook">
+            <a className="hover:text-white" href="#samples">
               Samples
             </a>
             <a className="hover:text-white" href="#how">
@@ -52,6 +53,7 @@ export default function HomeShell() {
 
       <main>
         <HeroFlipbook edition={edition} onEdition={setEdition} onMakeLikeThis={goBuilder} onPreview={() => goBuilder("kids")} />
+        <SampleKids onMakeOne={() => goBuilder("kids")} />
         <LikenessMorph />
         <HowItWorksComics />
         <BuilderPreview edition={edition} onEdition={setEdition} />
