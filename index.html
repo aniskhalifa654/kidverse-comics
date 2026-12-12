@@ -444,7 +444,7 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'sample-zoom block rounded-lg overflow-hidden comic-border bg-slate-950 cursor-zoom-in';
-        b.innerHTML = '<img class="sample-img w-full aspect-[2/3] object-cover" loading="lazy" />';
+        b.innerHTML = '<img class="sample-img w-full aspect-[2/3] object-cover object-[center_20%]" loading="lazy" />';
         setSampleImg(b.querySelector('img'), p.src, p.caption);
         b.addEventListener('click', () => openLightbox(sampleState.lbList, i));
         pages.appendChild(b);
