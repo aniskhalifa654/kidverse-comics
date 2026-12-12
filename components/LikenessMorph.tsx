@@ -107,7 +107,7 @@ export default function LikenessMorph() {
             {/* comic (always full, underneath) */}
             {hasReal ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={LIKENESS.after} alt="The comic hero made from the photo" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+              <img src={LIKENESS.after} alt="The comic hero made from the photo (AI-made sample, not a real child)" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
             ) : (
               <ComicArt
                 scene="kid-cover"
@@ -124,7 +124,7 @@ export default function LikenessMorph() {
             <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
               {hasReal ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={LIKENESS.before} alt="The original photo" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+                <img src={LIKENESS.before} alt="The original photo (AI-made sample, not a real child)" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
               ) : (
                 <PortraitExample />
               )}
@@ -169,7 +169,7 @@ export default function LikenessMorph() {
           </div>
           <p className="mt-4 text-center text-xs text-slate-400">
             {hasReal
-              ? "Used with the parent's permission."
+              ? LIKENESS.note || "Used with the parent's permission."
               : "Drawn example. Real photos of children are only shown with a parent's written permission."}
           </p>
         </div>
