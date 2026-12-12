@@ -9,7 +9,8 @@
  *
  * Files in the bucket (one folder per order):
  *   orders/<order-id>/photo.<jpg|png|webp>
- *   orders/<order-id>/order.json
+ *   orders/<order-id>/order.json      (also holds viewKey: the secret the order page uses to show the preview)
+ *   orders/<order-id>/preview.jpg + preview_status.json   put there later by the program on your PC (see /api/preview)
  * Set an R2 lifecycle rule on the bucket to delete objects after 3 days (see the step-by-step plan).
  *
  * Automatic emails (optional, free Resend account). Add these in Cloudflare
@@ -69,6 +70,13 @@ function sniff(bytes: Uint8Array): string | null {
   )
     return "image/webp";
   return null;
+}
+
+/** 32 random hex characters. Only the browser that placed the order gets it, to see its own preview. */
+function viewKey(): string {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
 function orderId(): string {
@@ -254,6 +262,7 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
   if (!kind || !TYPES[kind]) return json({ ok: false, error: "bad_photo_type" }, 400);
 
   const id = orderId();
+  const key = viewKey();
   const folder = `orders/${id}`;
 
   const details = {
@@ -271,6 +280,7 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
     villain: clean(form.get("villain"), 60),
     photoFile: `photo.${TYPES[kind]}`,
     parentConfirmed: true,
+    viewKey: key,
   };
 
   try {
@@ -285,7 +295,7 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
   if (typeof ctx.waitUntil === "function") ctx.waitUntil(mail);
   else await mail;
 
-  return json({ ok: true, id });
+  return json({ ok: true, id, viewKey: key });
 }
 
 /** Anything other than POST gets a clear answer instead of a confusing page. */

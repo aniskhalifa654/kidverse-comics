@@ -18,6 +18,16 @@ type Values = Record<string, string>;
 
 const MAX_PHOTO_MB = 10;
 
+/** Live preview after an order (the PC draws it, then uploads the watermarked picture). */
+type PreviewState = "off" | "waiting" | "drawing" | "ready" | "failed" | "email";
+const ORDER_ID_RE = /^\d{14}-[a-f0-9]{8}$/;
+const VIEW_KEY_RE = /^[a-f0-9]{32}$/;
+const PREVIEW_POLL_MS = 6000;
+/** If the PC has not started drawing by then (switched off, busy, game running), the preview comes by email. */
+const PREVIEW_PICKUP_MS = 7 * 60 * 1000;
+/** Drawing + AI check, up to 3 tries. After this the page stops waiting and points to the email. */
+const PREVIEW_DRAWING_MS = 30 * 60 * 1000;
+
 const KID_ALIAS: Record<string, string> = {
   "Lightning Speed & Thunder Bolt": "Captain Volt",
   "Cosmic Flight & Star Shield": "Nova Star",
@@ -93,6 +103,8 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
   const [trap, setTrap] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [orderId, setOrderId] = useState("");
+  const [viewKey, setViewKey] = useState("");
+  const [preview, setPreview] = useState<PreviewState>("off");
   const [error, setError] = useState("");
 
   const v = vals[edition];
@@ -107,6 +119,51 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     setThumb(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
+
+  /* After the order: ask the website every few seconds whether the PC has finished the preview. */
+  useEffect(() => {
+    if (status !== "done" || !ORDER_ID_RE.test(orderId) || !VIEW_KEY_RE.test(viewKey)) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const started = Date.now();
+    let sawDrawing = false;
+    const url = `/api/preview?id=${encodeURIComponent(orderId)}&key=${encodeURIComponent(viewKey)}`;
+
+    async function check() {
+      if (stopped) return;
+      let next: PreviewState | null = null;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as { status?: string };
+          if (data.status === "ready") next = "ready";
+          else if (data.status === "failed") next = "failed";
+          else if (data.status === "drawing") {
+            sawDrawing = true;
+            next = "drawing";
+          }
+        } else if (res.status === 404 || res.status === 405) {
+          next = "email"; // old order without a view key, or the preview service is not there
+        }
+      } catch {
+        /* network hiccup: just try again */
+      }
+      if (stopped) return;
+      const waited = Date.now() - started;
+      if (!next || next === "drawing") {
+        if (waited > (sawDrawing ? PREVIEW_DRAWING_MS : PREVIEW_PICKUP_MS)) next = "email";
+      }
+      if (next) setPreview(next);
+      if (next === "ready" || next === "failed" || next === "email") return;
+      timer = setTimeout(check, PREVIEW_POLL_MS);
+    }
+
+    timer = setTimeout(check, 3000);
+    return () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [status, orderId, viewKey]);
 
   /* the live cover uses what the visitor typed */
   const live: SampleComic = useMemo(() => {
@@ -168,8 +225,12 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     try {
       const res = await fetch("/api/order", { method: "POST", body: fd });
       if (res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { id?: string };
-        setOrderId(typeof data.id === "string" ? data.id : "");
+        const data = (await res.json().catch(() => ({}))) as { id?: string; viewKey?: string };
+        const id = typeof data.id === "string" ? data.id : "";
+        const key = typeof data.viewKey === "string" ? data.viewKey : "";
+        setOrderId(id);
+        setViewKey(key);
+        setPreview(ORDER_ID_RE.test(id) && VIEW_KEY_RE.test(key) ? "waiting" : "off");
         setStatus("done");
         return;
       }
@@ -182,6 +243,9 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
       setError(`We could not reach the server. Please try again, or email ${SITE.email}.`);
     }
   }
+
+  const heroName = (v.name ?? "").trim() || "your hero";
+  const previewSrc = `/api/preview?id=${encodeURIComponent(orderId)}&key=${encodeURIComponent(viewKey)}&img=1`;
 
   /** Stripe link for the format they picked, with their email, promo code and order id filled in. Printed stays off until it opens. */
   const payHref = useMemo(() => {
@@ -395,17 +459,62 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
             {base.available ? (
               status === "done" ? (
                 <div className="mt-8 rounded-xl border-[3px] border-black bg-emerald-300 p-5 text-black" role="status">
-                  <p className="comic-font text-3xl">Got it! Your hero is on the way.</p>
-                  <p className="mt-2 font-semibold">
-                    Your free cover preview will arrive at <span className="underline">{email}</span> within {PROMISES.previewHours} hours. If you do not see it,
-                    please look in your spam folder.
+                  <p className="comic-font text-3xl">
+                    {preview === "ready" ? `Meet ${heroName}, the superhero!` : "Got it! Your hero is on the way."}
                   </p>
+                  {(preview === "waiting" || preview === "drawing") && (
+                    <div className="mt-4 flex items-center gap-4 rounded-lg border-2 border-black bg-white p-4">
+                      <span
+                        aria-hidden="true"
+                        className="h-10 w-10 flex-none animate-spin rounded-full border-4 border-slate-300 border-t-violet-600"
+                      />
+                      <div>
+                        <p className="font-extrabold">{preview === "drawing" ? `Drawing ${heroName} now…` : "Getting your hero ready to draw…"}</p>
+                        <p className="mt-1 text-sm">
+                          Your free preview shows up right here, usually in a few minutes. You can keep this page open, or close it:
+                          we also email it to <span className="underline">{email}</span>.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  {preview === "ready" && (
+                    <figure className="mt-4">
+                      <a href={previewSrc} target="_blank" rel="noopener noreferrer" className="block">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={previewSrc}
+                          alt={`Preview of ${heroName} as a superhero`}
+                          className="mx-auto max-h-[70vh] w-auto rounded-xl border-[3px] border-black bg-white shadow-[6px_6px_0_#000]"
+                        />
+                      </a>
+                      <figcaption className="mt-2 text-sm font-semibold">
+                        This is your free preview (with a watermark). We also sent it to <span className="underline">{email}</span>.
+                      </figcaption>
+                    </figure>
+                  )}
+                  {preview === "failed" && (
+                    <p className="mt-2 font-semibold">
+                      Our artist wants to give {heroName}&apos;s picture a closer look before we show it to you. Your free preview will arrive at{" "}
+                      <span className="underline">{email}</span> within {PROMISES.previewHours} hours. If you do not see it, please look in your spam folder.
+                    </p>
+                  )}
+                  {(preview === "off" || preview === "email") && (
+                    <p className="mt-2 font-semibold">
+                      Your free cover preview will arrive at <span className="underline">{email}</span> within {PROMISES.previewHours} hours. If you do not see it,
+                      please look in your spam folder.
+                    </p>
+                  )}
                   {payHref && (
                     <div className="mt-5 rounded-lg border-2 border-black bg-white p-4">
-                      <p className="font-extrabold">Want to pay now? You can, but you don&apos;t have to.</p>
+                      <p className="font-extrabold">
+                        {preview === "ready" ? (plan === "heroCard" ? "Love it? Get the Hero Card." : "Love it? Get the full comic.") : "Want to pay now? You can, but you don\u2019t have to."}
+                      </p>
                       <p className="mt-1 text-sm">
                         {plan === "heroCard" ? "Hero Card" : "Digital Comic"}: {money(chosenNow)}. You pay on Stripe&apos;s secure page, and
-                        promo codes go there too. Or wait for your free preview and pay from the email.
+                        promo codes go there too.{" "}
+                        {preview === "ready"
+                          ? `It arrives at your email within ${PROMISES.comicHours} hours of payment.`
+                          : "Or wait for your free preview and pay then."}
                       </p>
                       <a
                         href={payHref}

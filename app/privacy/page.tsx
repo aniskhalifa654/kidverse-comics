@@ -41,6 +41,11 @@ export default function Privacy() {
         your order is finished, or sooner if you ask. Email us at any time and we will delete your photo and your
         details straight away.
       </p>
+      <p>
+        Your free cartoon preview (never the photo) is also kept in the same private storage for the same{" "}
+        {PROMISES.photoDeleteDays} days, so the order page can show it to you. Only the browser that placed the order
+        can see it there.
+      </p>
 
       <h2>Payments</h2>
       <p>
