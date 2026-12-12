@@ -3,16 +3,39 @@
 Reads secrets.txt (same folder). Never prints or sends your keys anywhere except to Cloudflare R2.
 Each order lands in  orders/<order-id>/  with photo.jpg/png/webp and order.json.
 Already downloaded orders are skipped (listed in downloaded.txt).
+
+NEW (Dec 2026): each Kids order is also set up for the comic maker, by itself:
+  KidVerse\\orders\\<date>_<Name>\\photo.jpg + order.txt   (same as copying _TEMPLATE by hand)
+So after this you can double-click 2_MAKE_PREVIEW.bat straight away (it uses the newest order folder).
+The photo copy in orders_tool\\orders\\<id> is deleted once the comic folder has it, so only one copy stays on the PC.
 """
 import json
 import os
+import re
 import sys
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SECRETS = HERE / "secrets.txt"
 DONE = HERE / "downloaded.txt"
 OUT = HERE / "orders"
+COMIC_ORDERS = HERE.parent / "orders"  # KidVerse\\orders, where 2_MAKE_PREVIEW.bat looks
+
+# Website choices -> the names the comic maker uses (STORY_GUIDE.txt, section 3)
+POWERS = {
+    "Lightning Speed & Thunder Bolt": "Captain Volt",
+    "Cosmic Flight & Star Shield": "Nova Star",
+    "Tech Armor & Gadget Drone": "Cyber Kid",
+    "Elemental Fire & Ice Control": "Blaze Frost",
+}
+GENRES = {
+    "City Defender": "Metro City Defender",
+    "Galactic Space": "Galactic Space Quest",
+    "Dino & Jungle": "Dino & Jungle Adventure",
+    "Magic Academy": "Magic & Mythic Powers",
+}
+HEROES = {"Boy": "Boy Superhero", "Girl": "Girl Superhero"}
 
 
 def read_secrets():
@@ -33,6 +56,78 @@ def read_secrets():
 
 def safe_part(s: str) -> bool:
     return bool(s) and s not in (".", "..") and all(c.isalnum() or c in "-_." for c in s)
+
+
+def comic_values(info):
+    """order.json from the website -> the lines of order.txt."""
+    ages = re.findall(r"\d+", info.get("age", ""))
+    return {
+        "name": info.get("name", "").strip() or "Hero",
+        # the site asks for a range like 5-6; the older number keeps 3-6 gentle and 7+ action
+        "age": ages[-1] if ages else "",
+        "hero": HEROES.get(info.get("hero", ""), info.get("hero", "")),
+        "power": POWERS.get(info.get("power", ""), info.get("power", "")),
+        "villain": info.get("villain", ""),
+        "genre": GENRES.get(info.get("genre", ""), info.get("genre", "")),
+        "email": info.get("parentEmail", ""),
+    }
+
+
+def make_comic_folder(oid, folder, info):
+    """Copy the order into KidVerse\\orders the way START_HERE.txt step 1 does it. Returns the new folder or None."""
+    if info.get("edition", "kids") != "kids":
+        return None
+    photos = [p for p in folder.glob("photo.*")]
+    if not photos:
+        print("   (no photo in this order, comic folder not made)")
+        return None
+    vals = comic_values(info)
+    safe_name = re.sub(r"[^A-Za-z0-9]+", "", vals["name"])[:20] or "Hero"
+    target = COMIC_ORDERS / f"{date.today().isoformat()}_{safe_name}"
+    if target.exists():
+        target = COMIC_ORDERS / f"{date.today().isoformat()}_{safe_name}_{oid[-8:]}"
+    target.mkdir(parents=True)
+
+    # photo.jpg (the comic maker wants a jpg)
+    src = photos[0]
+    try:
+        from PIL import Image, ImageOps
+
+        img = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+        img.save(target / "photo.jpg", quality=95)
+    except Exception as e:
+        if src.suffix.lower() in (".jpg", ".jpeg"):
+            (target / "photo.jpg").write_bytes(src.read_bytes())
+        else:
+            print(f"   Could not turn {src.name} into photo.jpg ({e}). Open it in Paint and Save as JPG named photo.jpg in {target}")
+            (target / src.name).write_bytes(src.read_bytes())
+
+    # order.txt: fill in the _TEMPLATE if it is there, so its notes and extra lines stay
+    template = COMIC_ORDERS / "_TEMPLATE" / "order.txt"
+    lines = template.read_text(encoding="utf-8").splitlines() if template.exists() else []
+    done = set()
+    out = []
+    for line in lines:
+        key = line.split("=", 1)[0].strip()
+        if "=" in line and not line.lstrip().startswith("#") and key in vals:
+            out.append(f"{key}={vals[key]}")
+            done.add(key)
+        else:
+            out.append(line)
+    for key, val in vals.items():
+        if key not in done:
+            out.append(f"{key}={val}")
+    out.append(f"# website order {oid}")
+    (target / "order.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+    # keep only one copy of the child's photo on this PC
+    if (target / "photo.jpg").exists():
+        for p in photos:
+            try:
+                p.unlink()
+            except OSError:
+                pass
+    return target
 
 
 def main():
@@ -77,6 +172,14 @@ def main():
                 print(f"   {k}: {v}")
         except Exception:
             print("   (could not read order.json)")
+            continue
+        try:
+            made = make_comic_folder(oid, folder, info)
+            if made:
+                print(f"   READY FOR THE COMIC MAKER: {made}")
+                print("   Next: double-click 2_MAKE_PREVIEW.bat in the KidVerse folder.")
+        except Exception as e:
+            print(f"   (could not make the comic folder: {e}. Make it by hand from _TEMPLATE.)")
     print("\nDone. Photos stay in your bucket for 3 days, then Cloudflare deletes them.")
 
 

@@ -11,7 +11,17 @@
  *   orders/<order-id>/photo.<jpg|png|webp>
  *   orders/<order-id>/order.json
  * Set an R2 lifecycle rule on the bucket to delete objects after 3 days (see the step-by-step plan).
+ *
+ * Automatic emails (optional, free Resend account). Add these in Cloudflare
+ * (Pages project > Settings > Variables and Secrets), then redeploy:
+ *   RESEND_API_KEY  (type: Secret)  the key from resend.com  -> turns the emails on
+ *   OWNER_EMAIL     (type: Text)    where YOU get the "new order" email (default hello@kidversecomics.com)
+ *   EMAIL_FROM      (type: Text)    optional, default "KidVerse Comics <hello@kidversecomics.com>"
+ * Without RESEND_API_KEY no email is sent and the order still works exactly as before.
+ * An email problem never stops an order: the order is saved first, emails are sent after.
  */
+
+import { FLAGS, PAYMENT_LINKS, PROMISES, SITE } from "../../lib/config";
 
 interface R2ObjectBody {
   key: string;
@@ -23,9 +33,12 @@ interface R2BucketLike {
 
 interface Env {
   PHOTOS?: R2BucketLike;
+  RESEND_API_KEY?: string;
+  OWNER_EMAIL?: string;
+  EMAIL_FROM?: string;
 }
 
-type Ctx = { request: Request; env: Env };
+type Ctx = { request: Request; env: Env; waitUntil?: (p: Promise<unknown>) => void };
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -64,7 +77,147 @@ function orderId(): string {
   return `${stamp}-${rnd}`;
 }
 
-export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
+type OrderDetails = {
+  id: string;
+  createdAt: string;
+  plan: string;
+  promo: string;
+  parentEmail: string;
+  name: string;
+  age: string;
+  hero: string;
+  genre: string;
+  power: string;
+  villain: string;
+  photoFile: string;
+};
+
+const PLAN_NAMES: Record<string, string> = {
+  heroCard: "Hero Card",
+  digital: "Digital comic (PDF)",
+  printed: "Printed comic + digital copy",
+};
+
+/** Makes text safe to put inside an email's HTML. */
+function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** Same Stripe link the "Pay for your comic" button uses, with the order filled in. Empty if that format is not on sale. */
+function payLink(o: OrderDetails): string {
+  if (o.plan === "printed" && !FLAGS.printedOnSale) return "";
+  const link = PAYMENT_LINKS[o.plan as keyof typeof PAYMENT_LINKS];
+  if (!link) return "";
+  const q = new URLSearchParams();
+  q.set("prefilled_email", o.parentEmail);
+  if (o.promo && o.plan !== "heroCard") q.set("prefilled_promo_code", o.promo);
+  q.set("client_reference_id", o.id);
+  return `${link}?${q.toString()}`;
+}
+
+async function sendEmail(env: Env, msg: { to: string; subject: string; html: string; text: string; replyTo?: string }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM || `${SITE.name} <${SITE.email}>`,
+      to: [msg.to],
+      subject: msg.subject,
+      html: msg.html,
+      text: msg.text,
+      reply_to: msg.replyTo || SITE.email,
+    }),
+  });
+  if (!res.ok) console.log("email failed", res.status, (await res.text()).slice(0, 300));
+}
+
+/** "We got your photo" to the parent + "New order" to you. Never throws. */
+async function sendOrderEmails(env: Env, o: OrderDetails): Promise<void> {
+  if (!env.RESEND_API_KEY) return;
+  const hero = o.name || "your hero";
+  const pay = payLink(o);
+  const planName = PLAN_NAMES[o.plan] ?? o.plan;
+
+  const parentText = [
+    `Hi!`,
+    ``,
+    `Thank you for your KidVerse Comics order. We got ${hero}'s photo and we are making the hero now.`,
+    ``,
+    `What happens next:`,
+    `1. Your free cover preview arrives at this email within ${PROMISES.previewHours} hours.`,
+    `2. If you love it, pay and the full comic arrives as a PDF within ${PROMISES.comicHours} hours.`,
+    `3. The photo is deleted from our storage after ${PROMISES.photoDeleteDays} days.`,
+    ``,
+    `You picked: ${planName}${o.promo ? ` (code ${o.promo})` : ""}`,
+    pay ? `Pay any time with this link: ${pay}` : ``,
+    ``,
+    `Questions? Just reply to this email.`,
+    ``,
+    `KidVerse Comics`,
+    SITE.url,
+    `Order number: ${o.id}`,
+  ].join("\n");
+
+  const parentHtml = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b1b3a;max-width:560px">
+<p style="font-size:22px;font-weight:bold;color:#5b2bd6;margin:0 0 12px">Your hero is on the way!</p>
+<p>Thank you for your KidVerse Comics order. We got <b>${esc(hero)}</b>'s photo and we are making the hero now.</p>
+<p style="margin-bottom:4px"><b>What happens next</b></p>
+<ol style="margin-top:0">
+<li>Your free cover preview arrives at this email within ${PROMISES.previewHours} hours.</li>
+<li>If you love it, pay and the full comic arrives as a PDF within ${PROMISES.comicHours} hours.</li>
+<li>The photo is deleted from our storage after ${PROMISES.photoDeleteDays} days.</li>
+</ol>
+<p>You picked: <b>${esc(planName)}</b>${o.promo ? ` (code ${esc(o.promo)})` : ""}</p>
+${pay ? `<p><a href="${esc(pay)}" style="display:inline-block;background:#ffd23f;color:#1b1b3a;font-weight:bold;padding:12px 20px;border-radius:10px;text-decoration:none">Pay for your comic</a></p>` : ""}
+<p>Questions? Just reply to this email.</p>
+<p style="color:#666;font-size:13px">KidVerse Comics &middot; <a href="${SITE.url}">${SITE.url.replace("https://", "")}</a><br>Order number: ${esc(o.id)}</p>
+</div>`;
+
+  const rows: [string, string][] = [
+    ["Order", o.id],
+    ["Time (UTC)", o.createdAt],
+    ["Format", planName],
+    ["Promo code", o.promo || "none"],
+    ["Parent email", o.parentEmail],
+    ["Child name", o.name],
+    ["Age", o.age],
+    ["Hero", o.hero],
+    ["Adventure", o.genre],
+    ["Power", o.power],
+    ["Villain", o.villain],
+  ];
+  const ownerText =
+    rows.map(([k, v]) => `${k}: ${v}`).join("\n") +
+    `\n\nOn your PC: double-click 0_GET_NEW_ORDERS.bat, then 2_MAKE_PREVIEW.bat.`;
+  const ownerHtml = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px">
+<p style="font-size:18px;font-weight:bold">New KidVerse order</p>
+<table cellpadding="4" style="border-collapse:collapse">${rows
+    .map(([k, v]) => `<tr><td style="color:#666">${esc(k)}</td><td><b>${esc(v || "-")}</b></td></tr>`)
+    .join("")}</table>
+<p>On your PC: double-click <b>0_GET_NEW_ORDERS.bat</b>, then <b>2_MAKE_PREVIEW.bat</b>.</p>
+</div>`;
+
+  const jobs = [
+    sendEmail(env, {
+      to: o.parentEmail,
+      subject: `We got ${hero}'s photo! Your KidVerse hero is on the way`,
+      html: parentHtml,
+      text: parentText,
+    }),
+    sendEmail(env, {
+      to: env.OWNER_EMAIL || SITE.email,
+      subject: `New order: ${o.name || "no name"} (${planName})`,
+      html: ownerHtml,
+      text: ownerText,
+      replyTo: o.parentEmail,
+    }),
+  ];
+  const results = await Promise.allSettled(jobs);
+  for (const r of results) if (r.status === "rejected") console.log("email error", String(r.reason).slice(0, 300));
+}
+
+export async function onRequestPost(ctx: Ctx): Promise<Response> {
+  const { request, env } = ctx;
   if (!env.PHOTOS) {
     return json({ ok: false, error: "orders_not_enabled" }, 503);
   }
@@ -126,6 +279,11 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   } catch {
     return json({ ok: false, error: "save_failed" }, 500);
   }
+
+  // Emails go out after the answer, so they never slow down or break the order.
+  const mail = sendOrderEmails(env, details).catch((e) => console.log("email error", String(e).slice(0, 300)));
+  if (typeof ctx.waitUntil === "function") ctx.waitUntil(mail);
+  else await mail;
 
   return json({ ok: true, id });
 }
