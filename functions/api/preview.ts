@@ -39,6 +39,8 @@ function small(v: unknown): number | undefined {
   return typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 50 ? v : undefined;
 }
 
+const PLANS = new Set(["heroCard", "digital", "printed"]);
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -103,6 +105,13 @@ export async function onRequestGet(ctx: Ctx): Promise<Response> {
     let status = typeof st?.status === "string" && STATUSES.has(st.status) ? st.status : "waiting";
     if (status !== "ready" && (await env.PHOTOS.get(`${folder}/preview.jpg`))) status = "ready";
     const out: Record<string, unknown> = { ok: true, status };
+    // What the order page needs to show the hero's name and the right pay button. Never the email or the photo.
+    const name = typeof order?.name === "string" ? order.name.slice(0, 30) : "";
+    const plan = typeof order?.plan === "string" && PLANS.has(order.plan) ? order.plan : "";
+    const promo = typeof order?.promo === "string" && /^[A-Z0-9]{0,20}$/.test(order.promo) ? order.promo : "";
+    if (name) out.name = name;
+    if (plan) out.plan = plan;
+    if (promo) out.promo = promo;
     if (status === "drawing" || status === "queued") {
       for (const k of ["try", "tries", "ahead"]) {
         const n = small(st?.[k]);

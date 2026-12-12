@@ -98,7 +98,14 @@ type OrderDetails = {
   power: string;
   villain: string;
   photoFile: string;
+  viewKey?: string;
 };
+
+/** The parent's own order page: waiting, preview and pay button. Works from any device, any time in the next 3 days. */
+function orderPage(o: OrderDetails): string {
+  if (!o.viewKey) return "";
+  return `${SITE.url}/order/?id=${encodeURIComponent(o.id)}&key=${encodeURIComponent(o.viewKey)}`;
+}
 
 const PLAN_NAMES: Record<string, string> = {
   heroCard: "Hero Card",
@@ -145,12 +152,14 @@ async function sendOrderEmails(env: Env, o: OrderDetails): Promise<void> {
   const hero = o.name || "your hero";
   const pay = payLink(o);
   const planName = PLAN_NAMES[o.plan] ?? o.plan;
+  const page = orderPage(o);
 
   const parentText = [
     `Hi!`,
     ``,
     `Thank you for your KidVerse Comics order. We got ${hero}'s photo and we are making the hero now.`,
     ``,
+    ...(page ? [`See ${hero}'s free preview on your order page (it usually shows up in a few minutes): ${page}`, ``] : []),
     `What happens next:`,
     `1. Your free cover preview arrives at this email within ${PROMISES.previewHours} hours.`,
     `2. If you love it, pay and the full comic arrives as a PDF within ${PROMISES.comicHours} hours.`,
@@ -169,6 +178,7 @@ async function sendOrderEmails(env: Env, o: OrderDetails): Promise<void> {
   const parentHtml = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b1b3a;max-width:560px">
 <p style="font-size:22px;font-weight:bold;color:#5b2bd6;margin:0 0 12px">Your hero is on the way!</p>
 <p>Thank you for your KidVerse Comics order. We got <b>${esc(hero)}</b>'s photo and we are making the hero now.</p>
+${page ? `<p><a href="${esc(page)}" style="display:inline-block;background:#5b2bd6;color:#ffffff;font-weight:bold;padding:12px 20px;border-radius:10px;text-decoration:none">See ${esc(hero)}'s preview</a><br><span style="font-size:13px;color:#666">Your order page. The preview usually shows up there in a few minutes. Keep this email to come back any time in the next ${PROMISES.photoDeleteDays} days.</span></p>` : ""}
 <p style="margin-bottom:4px"><b>What happens next</b></p>
 <ol style="margin-top:0">
 <li>Your free cover preview arrives at this email within ${PROMISES.previewHours} hours.</li>

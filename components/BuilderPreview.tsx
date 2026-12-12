@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import ComicArt from "@/components/ComicArt";
+import OrderStatus, { ORDER_ID_RE, VIEW_KEY_RE, orderPagePath } from "@/components/OrderStatus";
 import ComicPageView from "@/components/ComicPageView";
 import EditionTabs from "@/components/EditionTabs";
 import { FORMS } from "@/data/builderFields";
@@ -27,18 +28,10 @@ const PHOTO_TIPS: [string, string][] = [
   ["😁", "A natural smile, so we can copy their teeth, freckles and glasses."],
 ];
 
-/** Live preview after an order (the PC draws it, then uploads the watermarked picture). */
-type PreviewState = "off" | "waiting" | "queued" | "drawing" | "ready" | "failed" | "email";
-type PreviewProgress = { try?: number; tries?: number; ahead?: number };
-const ORDER_ID_RE = /^\d{14}-[a-f0-9]{8}$/;
-const VIEW_KEY_RE = /^[a-f0-9]{32}$/;
-const PREVIEW_POLL_MS = 6000;
-/** No word from the PC at all by then (switched off, busy, game running): the preview comes by email. */
-const PREVIEW_PICKUP_MS = 10 * 60 * 1000;
-/** The PC said it is on it, but nothing has changed for this long: stop waiting and point to the email. */
-const PREVIEW_STUCK_MS = 12 * 60 * 1000;
-/** Never wait longer than this in total. */
-const PREVIEW_MAX_MS = 45 * 60 * 1000;
+/** The last order on this device, so a parent who closed the tab can find the preview again. */
+const LAST_ORDER_KEY = "kidverse_last_order";
+const LAST_ORDER_DAYS = 3;
+type LastOrder = { id: string; key: string; name: string; at: number };
 
 const KID_ALIAS: Record<string, string> = {
   "Lightning Speed & Thunder Bolt": "Captain Volt",
@@ -116,9 +109,8 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [orderId, setOrderId] = useState("");
   const [viewKey, setViewKey] = useState("");
-  const [preview, setPreview] = useState<PreviewState>("off");
-  const [progress, setProgress] = useState<PreviewProgress>({});
-  const [waitedSec, setWaitedSec] = useState(0);
+  const [lastOrder, setLastOrder] = useState<LastOrder | null>(null);
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
 
   const v = vals[edition];
@@ -134,67 +126,22 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  /* After the order: ask the website every few seconds whether the PC has finished the preview. */
+  /* A recent order on this device: offer a way back to its preview. */
   useEffect(() => {
-    if (status !== "done" || !ORDER_ID_RE.test(orderId) || !VIEW_KEY_RE.test(viewKey)) return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const started = Date.now();
-    let lastChange = started;
-    let lastSeen = "";
-    let heardFromPc = false;
-    const url = `/api/preview?id=${encodeURIComponent(orderId)}&key=${encodeURIComponent(viewKey)}`;
-    const clock = setInterval(() => setWaitedSec(Math.floor((Date.now() - started) / 1000)), 1000);
-
-    async function check() {
-      if (stopped) return;
-      let next: PreviewState | null = null;
-      try {
-        const res = await fetch(`${url}&t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const data = (await res.json()) as { status?: string } & PreviewProgress;
-          const st = data.status;
-          if (st === "ready" || st === "failed" || st === "drawing" || st === "queued") {
-            next = st;
-            const p: PreviewProgress = { try: data.try, tries: data.tries, ahead: data.ahead };
-            const seen = `${st}|${p.try ?? ""}|${p.ahead ?? ""}`;
-            if (seen !== lastSeen) {
-              lastSeen = seen;
-              lastChange = Date.now();
-              setProgress(p);
-            }
-            heardFromPc = true;
-          }
-        } else if (res.status === 404 || res.status === 405) {
-          next = "email"; // old order without a view key, or the preview service is not there
-        }
-      } catch {
-        /* network hiccup: just try again */
-      }
-      if (stopped) return;
-      const now = Date.now();
-      if (next !== "ready" && next !== "failed" && next !== "email") {
-        const tooLong =
-          now - started > PREVIEW_MAX_MS ||
-          (!heardFromPc && now - started > PREVIEW_PICKUP_MS) ||
-          (heardFromPc && now - lastChange > PREVIEW_STUCK_MS);
-        if (tooLong) next = "email";
-      }
-      if (next) setPreview(next);
-      if (next === "ready" || next === "failed" || next === "email") {
-        clearInterval(clock);
-        return;
-      }
-      timer = setTimeout(check, PREVIEW_POLL_MS);
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(LAST_ORDER_KEY) ?? "null") as LastOrder | null;
+      if (
+        saved &&
+        ORDER_ID_RE.test(saved.id) &&
+        VIEW_KEY_RE.test(saved.key) &&
+        typeof saved.at === "number" &&
+        Date.now() - saved.at < LAST_ORDER_DAYS * 24 * 60 * 60 * 1000
+      )
+        setLastOrder(saved);
+    } catch {
+      /* private mode or old data: nothing to show */
     }
-
-    timer = setTimeout(check, 2000);
-    return () => {
-      stopped = true;
-      clearInterval(clock);
-      if (timer) clearTimeout(timer);
-    };
-  }, [status, orderId, viewKey]);
+  }, []);
 
   /* the live cover uses what the visitor typed */
   const live: SampleComic = useMemo(() => {
@@ -261,7 +208,14 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
         const key = typeof data.viewKey === "string" ? data.viewKey : "";
         setOrderId(id);
         setViewKey(key);
-        setPreview(ORDER_ID_RE.test(id) && VIEW_KEY_RE.test(key) ? "waiting" : "off");
+        if (ORDER_ID_RE.test(id) && VIEW_KEY_RE.test(key)) {
+          try {
+            const saved: LastOrder = { id, key, name: (v.name ?? "").trim().slice(0, 30), at: Date.now() };
+            window.localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(saved));
+          } catch {
+            /* private mode: the email still has the link */
+          }
+        }
         setStatus("done");
         return;
       }
@@ -276,7 +230,18 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
   }
 
   const heroName = (v.name ?? "").trim() || "your hero";
-  const previewSrc = `/api/preview?id=${encodeURIComponent(orderId)}&key=${encodeURIComponent(viewKey)}&img=1`;
+  const hasOrderPage = ORDER_ID_RE.test(orderId) && VIEW_KEY_RE.test(viewKey);
+  const orderPageUrl = hasOrderPage ? `${SITE.url}${orderPagePath(orderId, viewKey)}` : "";
+
+  async function copyOrderLink() {
+    try {
+      await navigator.clipboard.writeText(orderPageUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      /* the link is shown, they can copy it by hand */
+    }
+  }
 
   /** Stripe link for the format they picked, with their email, promo code and order id filled in. Printed stays off until it opens. */
   const payHref = useMemo(() => {
@@ -349,6 +314,15 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           {/* ------------------- form ------------------- */}
           <form onSubmit={submit} noValidate className="rounded-2xl border-[3px] border-black bg-slate-800/90 p-5 shadow-[8px_8px_0_#000] sm:p-7">
+            {lastOrder && status !== "done" && (
+              <a
+                href={orderPagePath(lastOrder.id, lastOrder.key)}
+                className="mb-4 flex items-center justify-between gap-3 rounded-xl border-2 border-black bg-yellow-300 px-4 py-3 font-extrabold text-black shadow-[4px_4px_0_#000]"
+              >
+                <span>You ordered a hero{lastOrder.name ? ` for ${lastOrder.name}` : ""}. See the preview and pay on your order page.</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            )}
             <AnimatePresence mode="wait" initial={false}>
               {mode === "guided" ? (
                 <motion.div key={`g-${edition}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
@@ -490,88 +464,59 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
             {base.available ? (
               status === "done" ? (
                 <div className="mt-8 rounded-xl border-[3px] border-black bg-emerald-300 p-5 text-black" role="status">
-                  <p className="comic-font text-3xl">
-                    {preview === "ready" ? `Meet ${heroName}, the superhero!` : "Got it! Your hero is on the way."}
-                  </p>
-                  {(preview === "waiting" || preview === "queued" || preview === "drawing") && (
-                    <div className="mt-4 flex items-center gap-4 rounded-lg border-2 border-black bg-white p-4" aria-live="polite">
-                      <span
-                        aria-hidden="true"
-                        className="h-10 w-10 flex-none animate-spin rounded-full border-4 border-slate-300 border-t-violet-600"
-                      />
-                      <div>
-                        <p className="font-extrabold">
-                          {preview === "drawing"
-                            ? `Drawing ${heroName} now…`
-                            : preview === "queued"
-                              ? progress.ahead
-                                ? `${heroName} is in line. ${progress.ahead} ${progress.ahead === 1 ? "hero" : "heroes"} ahead.`
-                                : `${heroName} is next in line…`
-                              : "Getting your hero ready to draw…"}{" "}
-                          <span className="font-mono text-sm font-bold text-slate-500">
-                            {Math.floor(waitedSec / 60)}:{String(waitedSec % 60).padStart(2, "0")}
-                          </span>
-                        </p>
-                        {preview === "drawing" && progress.try && progress.try > 1 && (
-                          <p className="mt-1 text-sm font-semibold text-violet-700">
-                            We drew it again to get the face just right{progress.tries ? ` (round ${progress.try} of ${progress.tries})` : ""}.
-                          </p>
-                        )}
+                  <p className="comic-font text-3xl">Got it! Your hero is on the way.</p>
+                  {hasOrderPage ? (
+                    <>
+                      <OrderStatus orderId={orderId} viewKey={viewKey} name={heroName} plan={plan} promo={promo ?? ""} email={email.trim()} />
+                      <div className="mt-5 rounded-lg border-2 border-dashed border-black bg-emerald-100 p-4">
+                        <p className="font-extrabold">Your order page</p>
                         <p className="mt-1 text-sm">
-                          Your free preview shows up right here, usually in a few minutes. You can keep this page open, or close it:
-                          we also email it to <span className="underline">{email}</span>.
+                          Closed this tab? No problem. Open your order page any time in the next {LAST_ORDER_DAYS} days to see the preview and pay. The link is
+                          also in the email we just sent you.
                         </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <a
+                            href={orderPagePath(orderId, viewKey)}
+                            target="_blank"
+                            rel="noopener"
+                            className="rounded-lg border-2 border-black bg-white px-3 py-2 text-sm font-extrabold shadow-[3px_3px_0_#000]"
+                          >
+                            Open my order page
+                          </a>
+                          <button
+                            type="button"
+                            onClick={copyOrderLink}
+                            className="rounded-lg border-2 border-black bg-white px-3 py-2 text-sm font-extrabold shadow-[3px_3px_0_#000]"
+                          >
+                            {copied ? "Link copied!" : "Copy the link"}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {preview === "ready" && (
-                    <figure className="mt-4">
-                      <a href={previewSrc} target="_blank" rel="noopener noreferrer" className="block">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={previewSrc}
-                          alt={`Preview of ${heroName} as a superhero`}
-                          className="mx-auto max-h-[70vh] w-auto rounded-xl border-[3px] border-black bg-white shadow-[6px_6px_0_#000]"
-                        />
-                      </a>
-                      <figcaption className="mt-2 text-sm font-semibold">
-                        This is your free preview (with a watermark). We also sent it to <span className="underline">{email}</span>.
-                      </figcaption>
-                    </figure>
-                  )}
-                  {preview === "failed" && (
-                    <p className="mt-2 font-semibold">
-                      Our artist wants to give {heroName}&apos;s picture a closer look before we show it to you. Your free preview will arrive at{" "}
-                      <span className="underline">{email}</span> within {PROMISES.previewHours} hours. If you do not see it, please look in your spam folder.
-                    </p>
-                  )}
-                  {(preview === "off" || preview === "email") && (
-                    <p className="mt-2 font-semibold">
-                      Your free cover preview will arrive at <span className="underline">{email}</span> within {PROMISES.previewHours} hours. If you do not see it,
-                      please look in your spam folder.
-                    </p>
-                  )}
-                  {payHref && (
-                    <div className="mt-5 rounded-lg border-2 border-black bg-white p-4">
-                      <p className="font-extrabold">
-                        {preview === "ready" ? (plan === "heroCard" ? "Love it? Get the Hero Card." : "Love it? Get the full comic.") : "Want to pay now? You can, but you don\u2019t have to."}
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-2 font-semibold">
+                        Your free cover preview will arrive at <span className="underline">{email}</span> within {PROMISES.previewHours} hours. If you do not see
+                        it, please look in your spam folder.
                       </p>
-                      <p className="mt-1 text-sm">
-                        {plan === "heroCard" ? "Hero Card" : "Digital Comic"}: {money(chosenNow)}. You pay on Stripe&apos;s secure page, and
-                        promo codes go there too.{" "}
-                        {preview === "ready"
-                          ? `It arrives at your email within ${PROMISES.comicHours} hours of payment.`
-                          : "Or wait for your free preview and pay then."}
-                      </p>
-                      <a
-                        href={payHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="comic-font mt-3 inline-block rounded-xl border-2 border-black bg-yellow-300 px-5 py-2.5 text-2xl tracking-wide text-black shadow-[4px_4px_0_#000] transition hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-                      >
-                        Pay for your comic →
-                      </a>
-                    </div>
+                      {payHref && (
+                        <div className="mt-5 rounded-lg border-2 border-black bg-white p-4">
+                          <p className="font-extrabold">Want to pay now? You can, but you don&apos;t have to.</p>
+                          <p className="mt-1 text-sm">
+                            {plan === "heroCard" ? "Hero Card" : "Digital Comic"}: {money(chosenNow)}. You pay on Stripe&apos;s secure page, and promo codes go
+                            there too. Or wait for your free preview and pay then.
+                          </p>
+                          <a
+                            href={payHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="comic-font mt-3 inline-block rounded-xl border-2 border-black bg-yellow-300 px-5 py-2.5 text-2xl tracking-wide text-black shadow-[4px_4px_0_#000] transition hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                          >
+                            Pay for your comic →
+                          </a>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               ) : (
