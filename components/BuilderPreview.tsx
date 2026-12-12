@@ -18,6 +18,15 @@ type Values = Record<string, string>;
 
 const MAX_PHOTO_MB = 10;
 
+/** Short tips under the photo upload. A good photo is the biggest thing that makes the hero look like the child. */
+const PHOTO_TIPS: [string, string][] = [
+  ["☀️", "Daylight or a bright room. No dark, yellow or very strong side light."],
+  ["🙂", "Face clearly seen and looking at the camera, from the chest up."],
+  ["🧢", "No hat, sunglasses, face paint or photo filters."],
+  ["👤", "Only your child in the photo, sharp and not blurry."],
+  ["😁", "A natural smile, so we can copy their teeth, freckles and glasses."],
+];
+
 /** Live preview after an order (the PC draws it, then uploads the watermarked picture). */
 type PreviewState = "off" | "waiting" | "drawing" | "ready" | "failed" | "email";
 const ORDER_ID_RE = /^\d{14}-[a-f0-9]{8}$/;
@@ -564,6 +573,17 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                         />
                       </label>
+                      <div className="mt-3 rounded-xl border-2 border-black bg-yellow-300 p-4 text-black shadow-[4px_4px_0_#000]">
+                        <p className="comic-font text-xl tracking-wide">Better photo = better hero</p>
+                        <ul className="mt-2 grid gap-1.5 text-sm font-semibold">
+                          {PHOTO_TIPS.map(([icon, tip]) => (
+                            <li key={tip} className="flex gap-2">
+                              <span aria-hidden className="flex-none">{icon}</span>
+                              <span>{tip}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
 
                     {/* spam trap: people never see this, robots fill it */}
