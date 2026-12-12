@@ -10,7 +10,7 @@ import { FORMS } from "@/data/builderFields";
 import type { Field } from "@/data/builderFields";
 import { SAMPLE_COMICS, firstPanelScene } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
-import { FLAGS, PRICES, PROMISES, PROMO_CODES, SITE, money, priceWithCode } from "@/lib/config";
+import { FLAGS, PAYMENT_LINKS, PRICES, PROMISES, PROMO_CODES, SITE, money, priceWithCode } from "@/lib/config";
 
 type Plan = "heroCard" | "digital" | "printed";
 type Mode = "guided" | "write";
@@ -92,6 +92,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
   const [consent, setConsent] = useState(false);
   const [trap, setTrap] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+  const [orderId, setOrderId] = useState("");
   const [error, setError] = useState("");
 
   const v = vals[edition];
@@ -167,6 +168,8 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     try {
       const res = await fetch("/api/order", { method: "POST", body: fd });
       if (res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { id?: string };
+        setOrderId(typeof data.id === "string" ? data.id : "");
         setStatus("done");
         return;
       }
@@ -179,6 +182,19 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
       setError(`We could not reach the server. Please try again, or email ${SITE.email}.`);
     }
   }
+
+  /** Stripe link for the format they picked, with their email, promo code and order id filled in. Printed stays off until it opens. */
+  const payHref = useMemo(() => {
+    if (plan === "printed" && !FLAGS.printedOnSale) return "";
+    const link = PAYMENT_LINKS[plan];
+    if (!link) return "";
+    const q = new URLSearchParams();
+    if (email.trim()) q.set("prefilled_email", email.trim());
+    if (promo && plan !== "heroCard") q.set("prefilled_promo_code", promo);
+    if (/^[A-Za-z0-9_-]{1,200}$/.test(orderId)) q.set("client_reference_id", orderId);
+    const qs = q.toString();
+    return qs ? `${link}?${qs}` : link;
+  }, [plan, email, promo, orderId]);
 
   const waitlistHref = useMemo(() => {
     const body = [
@@ -384,6 +400,23 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                     Your free cover preview will arrive at <span className="underline">{email}</span> within {PROMISES.previewHours} hours. If you do not see it,
                     please look in your spam folder.
                   </p>
+                  {payHref && (
+                    <div className="mt-5 rounded-lg border-2 border-black bg-white p-4">
+                      <p className="font-extrabold">Want to pay now? You can, but you don&apos;t have to.</p>
+                      <p className="mt-1 text-sm">
+                        {plan === "heroCard" ? "Hero Card" : "Digital Comic"}: {money(chosenNow)}. You pay on Stripe&apos;s secure page, and
+                        promo codes go there too. Or wait for your free preview and pay from the email.
+                      </p>
+                      <a
+                        href={payHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="comic-font mt-3 inline-block rounded-xl border-2 border-black bg-yellow-300 px-5 py-2.5 text-2xl tracking-wide text-black shadow-[4px_4px_0_#000] transition hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                      >
+                        Pay for your comic →
+                      </a>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <>
