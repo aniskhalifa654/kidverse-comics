@@ -28,14 +28,17 @@ const PHOTO_TIPS: [string, string][] = [
 ];
 
 /** Live preview after an order (the PC draws it, then uploads the watermarked picture). */
-type PreviewState = "off" | "waiting" | "drawing" | "ready" | "failed" | "email";
+type PreviewState = "off" | "waiting" | "queued" | "drawing" | "ready" | "failed" | "email";
+type PreviewProgress = { try?: number; tries?: number; ahead?: number };
 const ORDER_ID_RE = /^\d{14}-[a-f0-9]{8}$/;
 const VIEW_KEY_RE = /^[a-f0-9]{32}$/;
 const PREVIEW_POLL_MS = 6000;
-/** If the PC has not started drawing by then (switched off, busy, game running), the preview comes by email. */
+/** No word from the PC at all by then (switched off, busy, game running): the preview comes by email. */
 const PREVIEW_PICKUP_MS = 7 * 60 * 1000;
-/** Drawing + AI check, up to 3 tries. After this the page stops waiting and points to the email. */
-const PREVIEW_DRAWING_MS = 30 * 60 * 1000;
+/** The PC said it is on it, but nothing has changed for this long: stop waiting and point to the email. */
+const PREVIEW_STUCK_MS = 12 * 60 * 1000;
+/** Never wait longer than this in total. */
+const PREVIEW_MAX_MS = 45 * 60 * 1000;
 
 const KID_ALIAS: Record<string, string> = {
   "Lightning Speed & Thunder Bolt": "Captain Volt",
@@ -114,6 +117,8 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
   const [orderId, setOrderId] = useState("");
   const [viewKey, setViewKey] = useState("");
   const [preview, setPreview] = useState<PreviewState>("off");
+  const [progress, setProgress] = useState<PreviewProgress>({});
+  const [waitedSec, setWaitedSec] = useState(0);
   const [error, setError] = useState("");
 
   const v = vals[edition];
@@ -135,21 +140,30 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const started = Date.now();
-    let sawDrawing = false;
+    let lastChange = started;
+    let lastSeen = "";
+    let heardFromPc = false;
     const url = `/api/preview?id=${encodeURIComponent(orderId)}&key=${encodeURIComponent(viewKey)}`;
+    const clock = setInterval(() => setWaitedSec(Math.floor((Date.now() - started) / 1000)), 1000);
 
     async function check() {
       if (stopped) return;
       let next: PreviewState | null = null;
       try {
-        const res = await fetch(url, { cache: "no-store" });
+        const res = await fetch(`${url}&t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
-          const data = (await res.json()) as { status?: string };
-          if (data.status === "ready") next = "ready";
-          else if (data.status === "failed") next = "failed";
-          else if (data.status === "drawing") {
-            sawDrawing = true;
-            next = "drawing";
+          const data = (await res.json()) as { status?: string } & PreviewProgress;
+          const st = data.status;
+          if (st === "ready" || st === "failed" || st === "drawing" || st === "queued") {
+            next = st;
+            const p: PreviewProgress = { try: data.try, tries: data.tries, ahead: data.ahead };
+            const seen = `${st}|${p.try ?? ""}|${p.ahead ?? ""}`;
+            if (seen !== lastSeen) {
+              lastSeen = seen;
+              lastChange = Date.now();
+              setProgress(p);
+            }
+            heardFromPc = true;
           }
         } else if (res.status === 404 || res.status === 405) {
           next = "email"; // old order without a view key, or the preview service is not there
@@ -158,18 +172,26 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
         /* network hiccup: just try again */
       }
       if (stopped) return;
-      const waited = Date.now() - started;
-      if (!next || next === "drawing") {
-        if (waited > (sawDrawing ? PREVIEW_DRAWING_MS : PREVIEW_PICKUP_MS)) next = "email";
+      const now = Date.now();
+      if (next !== "ready" && next !== "failed" && next !== "email") {
+        const tooLong =
+          now - started > PREVIEW_MAX_MS ||
+          (!heardFromPc && now - started > PREVIEW_PICKUP_MS) ||
+          (heardFromPc && now - lastChange > PREVIEW_STUCK_MS);
+        if (tooLong) next = "email";
       }
       if (next) setPreview(next);
-      if (next === "ready" || next === "failed" || next === "email") return;
+      if (next === "ready" || next === "failed" || next === "email") {
+        clearInterval(clock);
+        return;
+      }
       timer = setTimeout(check, PREVIEW_POLL_MS);
     }
 
-    timer = setTimeout(check, 3000);
+    timer = setTimeout(check, 2000);
     return () => {
       stopped = true;
+      clearInterval(clock);
       if (timer) clearTimeout(timer);
     };
   }, [status, orderId, viewKey]);
@@ -471,14 +493,30 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                   <p className="comic-font text-3xl">
                     {preview === "ready" ? `Meet ${heroName}, the superhero!` : "Got it! Your hero is on the way."}
                   </p>
-                  {(preview === "waiting" || preview === "drawing") && (
-                    <div className="mt-4 flex items-center gap-4 rounded-lg border-2 border-black bg-white p-4">
+                  {(preview === "waiting" || preview === "queued" || preview === "drawing") && (
+                    <div className="mt-4 flex items-center gap-4 rounded-lg border-2 border-black bg-white p-4" aria-live="polite">
                       <span
                         aria-hidden="true"
                         className="h-10 w-10 flex-none animate-spin rounded-full border-4 border-slate-300 border-t-violet-600"
                       />
                       <div>
-                        <p className="font-extrabold">{preview === "drawing" ? `Drawing ${heroName} now…` : "Getting your hero ready to draw…"}</p>
+                        <p className="font-extrabold">
+                          {preview === "drawing"
+                            ? `Drawing ${heroName} now…`
+                            : preview === "queued"
+                              ? progress.ahead
+                                ? `${heroName} is in line. ${progress.ahead} ${progress.ahead === 1 ? "hero" : "heroes"} ahead.`
+                                : `${heroName} is next in line…`
+                              : "Getting your hero ready to draw…"}{" "}
+                          <span className="font-mono text-sm font-bold text-slate-500">
+                            {Math.floor(waitedSec / 60)}:{String(waitedSec % 60).padStart(2, "0")}
+                          </span>
+                        </p>
+                        {preview === "drawing" && progress.try && progress.try > 1 && (
+                          <p className="mt-1 text-sm font-semibold text-violet-700">
+                            We drew it again to get the face just right{progress.tries ? ` (round ${progress.try} of ${progress.tries})` : ""}.
+                          </p>
+                        )}
                         <p className="mt-1 text-sm">
                           Your free preview shows up right here, usually in a few minutes. You can keep this page open, or close it:
                           we also email it to <span className="underline">{email}</span>.

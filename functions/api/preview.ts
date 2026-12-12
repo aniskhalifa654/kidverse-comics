@@ -1,11 +1,11 @@
 /**
- * GET /api/preview?id=<order id>&key=<view key>          -> {"ok":true,"status":"waiting|drawing|ready|failed"}
+ * GET /api/preview?id=<order id>&key=<view key>          -> {"ok":true,"status":"waiting|queued|drawing|ready|failed", ...}
  * GET /api/preview?id=<order id>&key=<view key>&img=1    -> the watermarked preview picture (JPEG)
  *
  * The order page calls this every few seconds after an order, so the parent sees the hero preview as soon as
  * the program on your PC has drawn and checked it. The PC uploads it to the same private R2 bucket:
  *   orders/<order-id>/preview.jpg           the WATERMARKED cartoon preview (never the child's photo)
- *   orders/<order-id>/preview_status.json   {"status":"drawing"|"ready"|"failed"}
+ *   orders/<order-id>/preview_status.json   {"status":"queued"|"drawing"|"ready"|"failed", "try":1, "tries":3, "ahead":0}
  *
  * Only the browser that placed the order knows the view key (made by /api/order, saved in order.json), so
  * nobody can look at someone else's preview by guessing order numbers. This function can only ever read
@@ -32,7 +32,12 @@ type Ctx = { request: Request; env: Env };
 
 const ORDER_ID = /^\d{14}-[a-f0-9]{8}$/;
 const VIEW_KEY = /^[a-f0-9]{32}$/;
-const STATUSES = new Set(["drawing", "ready", "failed"]);
+const STATUSES = new Set(["queued", "drawing", "ready", "failed"]);
+
+/** Small whole numbers only (try 2 of 3, 1 order ahead). Anything else is dropped. */
+function small(v: unknown): number | undefined {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 50 ? v : undefined;
+}
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -97,7 +102,14 @@ export async function onRequestGet(ctx: Ctx): Promise<Response> {
     const st = await readJson(env.PHOTOS, `${folder}/preview_status.json`);
     let status = typeof st?.status === "string" && STATUSES.has(st.status) ? st.status : "waiting";
     if (status !== "ready" && (await env.PHOTOS.get(`${folder}/preview.jpg`))) status = "ready";
-    return json({ ok: true, status });
+    const out: Record<string, unknown> = { ok: true, status };
+    if (status === "drawing" || status === "queued") {
+      for (const k of ["try", "tries", "ahead"]) {
+        const n = small(st?.[k]);
+        if (n !== undefined) out[k] = n;
+      }
+    }
+    return json(out);
   } catch {
     return json({ ok: false, error: "try_again" }, 503);
   }
