@@ -34,7 +34,7 @@ const ORDER_ID_RE = /^\d{14}-[a-f0-9]{8}$/;
 const VIEW_KEY_RE = /^[a-f0-9]{32}$/;
 const PREVIEW_POLL_MS = 6000;
 /** No word from the PC at all by then (switched off, busy, game running): the preview comes by email. */
-const PREVIEW_PICKUP_MS = 7 * 60 * 1000;
+const PREVIEW_PICKUP_MS = 10 * 60 * 1000;
 /** The PC said it is on it, but nothing has changed for this long: stop waiting and point to the email. */
 const PREVIEW_STUCK_MS = 12 * 60 * 1000;
 /** Never wait longer than this in total. */
