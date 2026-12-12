@@ -44,7 +44,7 @@ export const FLAGS = {
   /** Flip to true in January, after you have held the test booklet. */
   printedOnSale: false,
   /** Set to true after you add the /privacy and /terms pages. Until then the footer hides those links. */
-  legalPagesReady: false,
+  legalPagesReady: true,
 };
 
 /**
