@@ -659,7 +659,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                   <span className="absolute -left-2 -top-3 z-10 rotate-[-8deg] rounded-md border-2 border-black bg-pink-500 px-2 py-0.5 text-[0.7rem] font-extrabold uppercase tracking-wider text-white shadow-[2px_2px_0_#000]">
                     Example
                   </span>
-                  <figure className="absolute -right-3 -top-4 z-10 w-[26%] rotate-[6deg] rounded-md border-2 border-black bg-white p-1 shadow-[3px_3px_0_#000]">
+                  <figure className="absolute -right-4 top-[34%] z-10 w-[26%] rotate-[6deg] rounded-md border-2 border-black bg-white p-1 shadow-[3px_3px_0_#000]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={EXAMPLE_HERO.photo} alt={EXAMPLE_HERO.photoAlt} className="aspect-square w-full rounded-sm object-cover" />
                     <figcaption className="mt-0.5 text-center text-[0.6rem] font-extrabold uppercase leading-none text-black">Photo</figcaption>
