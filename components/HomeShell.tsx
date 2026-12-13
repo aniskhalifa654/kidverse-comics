@@ -7,6 +7,7 @@ import HeroFlipbook from "@/components/HeroFlipbook";
 import HowItWorksComics from "@/components/HowItWorksComics";
 import LikenessMorph from "@/components/LikenessMorph";
 import SampleKids from "@/components/SampleKids";
+import { SAMPLE_COMICS } from "@/data/sampleComics";
 import type { EditionId } from "@/data/sampleComics";
 
 /**
@@ -14,14 +15,18 @@ import type { EditionId } from "@/data/sampleComics";
  * "Make a Book Like This" sets it, then scrolls to the builder.
  */
 export default function HomeShell() {
-  const [edition, setEdition] = useState<EditionId>("kids");
+  const [edition, setEditionRaw] = useState<EditionId>("kids");
+  // Only editions that are open can be picked; coming-soon ones stay on show but never get selected.
+  const setEdition = useCallback((id: EditionId) => {
+    if (SAMPLE_COMICS[id]?.available) setEditionRaw(id);
+  }, []);
 
   const goBuilder = useCallback((id?: EditionId) => {
     if (id) setEdition(id);
     requestAnimationFrame(() => {
       document.getElementById("builder")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-  }, []);
+  }, [setEdition]);
 
   return (
     <>

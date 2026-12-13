@@ -28,6 +28,7 @@ export default function Privacy() {
         <li>Your child&apos;s photo.</li>
         <li>The details you type into the builder (for example the hero name and story choices).</li>
         <li>Your email address, so we can send the preview and the comic.</li>
+        <li>If you ask us to tell you when a coming-soon book (like Super Dad) is ready: your email and which book. We keep this private and use it only to send you that one launch message. Ask us any time and we delete it.</li>
         <li>For printed booklets only: your delivery address, which you give on the Stripe payment page.</li>
       </ul>
 
