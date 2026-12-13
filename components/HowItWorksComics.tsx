@@ -102,7 +102,7 @@ const STEPS: Step[] = [
     badge: "SNAP!",
     badgeColor: "#fde047",
     title: "1. Send one photo",
-    bubbles: ["Pick a name, a power and a villain.", "One clear photo is all we need."],
+    bubbles: ["Pick girl or boy, the age and a story.", "One clear photo is all we need."],
     bg: "#bae6fd",
     art: PhotoArt,
   },

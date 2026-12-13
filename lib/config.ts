@@ -69,6 +69,15 @@ export const PROMISES = {
   printedShipsTo: "the United States",
 } as const;
 
+/**
+ * The photo promise, word for word, shown next to the photo upload, in the FAQ and on the Privacy page.
+ * It is true because: heroes are drawn on our own PC (ComfyUI + Ollama, nothing sent to an AI company),
+ * the PC deletes the photo (and the bucket copy) when the comic is delivered, and the bucket deletes
+ * everything after 3 days anyway.
+ */
+export const PHOTO_PROMISE =
+  "Your child's photo never goes to ChatGPT, Gemini or any big AI company. We draw every hero with our own AI on our own computer. The photo is deleted as soon as your comic is done, and always within 3 days.";
+
 export function money(n: number): string {
   return `$${n.toFixed(2)}`;
 }

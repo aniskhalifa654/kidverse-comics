@@ -1,9 +1,9 @@
-import { FLAGS, PRICES, PROMISES, SITE, money } from "@/lib/config";
+import { FLAGS, PHOTO_PROMISE, PRICES, PROMISES, SITE, money } from "@/lib/config";
 
 const FAQ: { q: string; a: string }[] = [
   {
     q: "What happens to my child's photo?",
-    a: `It is used only to make your comic. It is deleted within ${PROMISES.photoDeleteDays} days. We never use it for anything else and never share it.`,
+    a: `${PHOTO_PROMISE} We use it only to make your comic, never for anything else, and never share it.`,
   },
   {
     q: "Do I pay before I see anything?",

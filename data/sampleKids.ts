@@ -43,7 +43,7 @@ export const SAMPLE_KIDS: SampleKid[] = [
     age: 9,
     heroName: "Captain Volt",
     title: "Jayden and the Shadow-Bot Heist",
-    tone: "Ages 7 to 10 • More action",
+    tone: "Ages 7 and up • More action",
     blurb:
       "Dr. Shadow-Bot steals Metro City’s power core during the science fair. Jayden has lightning speed and one smart idea.",
     facts: ["Power: lightning speed and thunder bolts", "Villain: Dr. Shadow-Bot", "Lesson: think fast, stay calm"],

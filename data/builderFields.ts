@@ -1,4 +1,5 @@
 import type { EditionId } from "@/data/sampleComics";
+import { MAX_AGE, MIN_AGE } from "@/data/stories";
 
 /**
  * What the builder asks for, per edition.
@@ -9,7 +10,8 @@ import type { EditionId } from "@/data/sampleComics";
 export type Field = {
   key: string;
   label: string;
-  kind: "text" | "select";
+  /** "choice" = big buttons (girl / boy). "story" = story cards that follow girl/boy and age (data/stories.ts). */
+  kind: "text" | "select" | "choice" | "story";
   placeholder?: string;
   options?: { value: string; label: string }[];
   maxLength?: number;
@@ -32,13 +34,16 @@ export const FORMS: Record<EditionId, EditionForm> = {
     nameLabel: "Child's first name",
     fields: [
       { key: "name", label: "Child's first name", kind: "text", placeholder: "Leo", maxLength: 24, required: true },
+      { key: "hero", label: "Girl or boy?", kind: "choice", required: true, options: [opt("Girl", "Girl"), opt("Boy", "Boy")] },
       {
         key: "age",
         label: "Age",
         kind: "select",
-        options: [opt("3-4", "3 to 4 years"), opt("5-6", "5 to 6 years"), opt("7-8", "7 to 8 years"), opt("9-10", "9 to 10 years")],
+        placeholder: "Pick the age",
+        required: true,
+        options: Array.from({ length: MAX_AGE - MIN_AGE + 1 }, (_, i) => opt(String(MIN_AGE + i), `${MIN_AGE + i} years old`)),
       },
-      { key: "hero", label: "Hero style", kind: "select", options: [opt("Boy", "Boy superhero"), opt("Girl", "Girl superhero")] },
+      { key: "villain", label: "Pick a story", kind: "story", required: true },
       {
         key: "genre",
         label: "Adventure",
@@ -59,17 +64,6 @@ export const FORMS: Record<EditionId, EditionForm> = {
           opt("Cosmic Flight & Star Shield", "Cosmic flight and a star shield"),
           opt("Tech Armor & Gadget Drone", "Smart tech armor and a robo-drone"),
           opt("Elemental Fire & Ice Control", "Fire and ice powers"),
-        ],
-      },
-      {
-        key: "villain",
-        label: "Villain",
-        kind: "select",
-        options: [
-          opt("Dr. Shadow-Bot", "Dr. Shadow-Bot (toy-stealing robot)"),
-          opt("Captain Slimezilla", "Captain Slimezilla (gooey marshmallow monster)"),
-          opt("Baron Bedtime", "Baron Bedtime (grumpy dream-snatcher)"),
-          opt("Professor Astro-Naught", "Professor Astro-Naught (moon-cheese bandit)"),
         ],
       },
     ],

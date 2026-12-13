@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
-import { PROMISES, SITE } from "@/lib/config";
+import { PHOTO_PROMISE, PROMISES, SITE } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Privacy | KidVerse Comics" };
 
@@ -10,6 +10,11 @@ export default function Privacy() {
       <p>
         KidVerse Comics makes personalised comic books from a photo and a few details about a child. We know that is
         sensitive, so this page says plainly what we collect and what we do with it.
+      </p>
+
+      <h2>Our photo promise</h2>
+      <p>
+        <strong>{PHOTO_PROMISE}</strong>
       </p>
 
       <h2>Who this site is for</h2>
@@ -36,10 +41,10 @@ export default function Privacy() {
 
       <h2>How long we keep the photo</h2>
       <p>
-        Uploaded photos are set to delete automatically from our storage after {PROMISES.photoDeleteDays} days. The
-        working copy we use on our computer to make your comic is deleted within {PROMISES.photoDeleteDays} days after
-        your order is finished, or sooner if you ask. Email us at any time and we will delete your photo and your
-        details straight away.
+        The photo is deleted as soon as your comic is done: the copy on our computer and the copy in our storage. If
+        the comic is not made (for example you do not order the full comic), the photo is deleted automatically
+        after {PROMISES.photoDeleteDays} days. Email us at any time and we will delete your photo and your details
+        straight away.
       </p>
       <p>
         Your free cartoon preview (never the photo) is also kept in the same private storage for the same{" "}

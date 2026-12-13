@@ -22,7 +22,7 @@
  * An email problem never stops an order: the order is saved first, emails are sent after.
  */
 
-import { FLAGS, PAYMENT_LINKS, PROMISES, SITE } from "../../lib/config";
+import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PROMISES, SITE } from "../../lib/config";
 
 interface R2ObjectBody {
   key: string;
@@ -163,7 +163,7 @@ async function sendOrderEmails(env: Env, o: OrderDetails): Promise<void> {
     `What happens next:`,
     `1. Your free cover preview arrives at this email within ${PROMISES.previewHours} hours.`,
     `2. If you love it, pay and the full comic arrives as a PDF within ${PROMISES.comicHours} hours.`,
-    `3. The photo is deleted from our storage after ${PROMISES.photoDeleteDays} days.`,
+    `3. ${PHOTO_PROMISE}`,
     ``,
     `You picked: ${planName}${o.promo ? ` (code ${o.promo})` : ""}`,
     pay ? `Pay any time with this link: ${pay}` : ``,
@@ -183,7 +183,7 @@ ${page ? `<p><a href="${esc(page)}" style="display:inline-block;background:#5b2b
 <ol style="margin-top:0">
 <li>Your free cover preview arrives at this email within ${PROMISES.previewHours} hours.</li>
 <li>If you love it, pay and the full comic arrives as a PDF within ${PROMISES.comicHours} hours.</li>
-<li>The photo is deleted from our storage after ${PROMISES.photoDeleteDays} days.</li>
+<li>${esc(PHOTO_PROMISE)}</li>
 </ol>
 <p>You picked: <b>${esc(planName)}</b>${o.promo ? ` (code ${esc(o.promo)})` : ""}</p>
 ${pay ? `<p><a href="${esc(pay)}" style="display:inline-block;background:#ffd23f;color:#1b1b3a;font-weight:bold;padding:12px 20px;border-radius:10px;text-decoration:none">Pay for your comic</a></p>` : ""}
@@ -202,7 +202,7 @@ ${pay ? `<p><a href="${esc(pay)}" style="display:inline-block;background:#ffd23f
     ["Hero", o.hero],
     ["Adventure", o.genre],
     ["Power", o.power],
-    ["Villain", o.villain],
+    ["Story", o.villain],
   ];
   const ownerText =
     rows.map(([k, v]) => `${k}: ${v}`).join("\n") +

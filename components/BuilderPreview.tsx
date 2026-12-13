@@ -11,7 +11,8 @@ import { FORMS } from "@/data/builderFields";
 import type { Field } from "@/data/builderFields";
 import { SAMPLE_COMICS, firstPanelScene } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
-import { FLAGS, PAYMENT_LINKS, PRICES, PROMISES, PROMO_CODES, SITE, money, priceWithCode } from "@/lib/config";
+import { ageGroupOf, ageOf, storiesFor } from "@/data/stories";
+import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, PROMO_CODES, SITE, money, priceWithCode } from "@/lib/config";
 
 type Plan = "heroCard" | "digital" | "printed";
 type Mode = "guided" | "write";
@@ -45,7 +46,8 @@ function initialValues(): Record<EditionId, Values> {
   (Object.keys(FORMS) as EditionId[]).forEach((id) => {
     const v: Values = {};
     FORMS[id].fields.forEach((f) => {
-      v[f.key] = f.kind === "select" ? (f.options?.[0]?.value ?? "") : "";
+      // a select with a placeholder ("Pick the age") starts empty, so the parent has to choose
+      v[f.key] = f.kind === "select" && !f.placeholder ? (f.options?.[0]?.value ?? "") : "";
     });
     out[id] = v;
   });
@@ -55,8 +57,81 @@ function initialValues(): Record<EditionId, Values> {
 const inputCls =
   "w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3 py-2.5 text-base text-white placeholder:text-slate-500 focus:border-yellow-300 focus:outline-none";
 
-function FieldInput({ f, value, onChange }: { f: Field; value: string; onChange: (v: string) => void }) {
+function FieldInput({ f, value, values, onChange }: { f: Field; value: string; values: Values; onChange: (v: string) => void }) {
   const id = `fld-${f.key}`;
+
+  if (f.kind === "choice") {
+    return (
+      <div role="radiogroup" aria-labelledby={`${id}-label`}>
+        <span id={`${id}-label`} className="mb-1.5 block text-sm font-bold text-slate-200">
+          {f.label}
+        </span>
+        <div className="grid grid-cols-2 gap-2">
+          {f.options?.map((o) => {
+            const on = value === o.value;
+            return (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => onChange(o.value)}
+                className={`rounded-lg border-2 px-3 py-2.5 text-base font-extrabold transition ${
+                  on ? "border-black bg-yellow-300 text-black shadow-[3px_3px_0_#000]" : "border-slate-600 bg-slate-950 text-white hover:border-yellow-300"
+                }`}
+              >
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (f.kind === "story") {
+    const list = storiesFor(values.hero, values.age);
+    const group = ageGroupOf(ageOf(values.age));
+    return (
+      <div role="radiogroup" aria-labelledby={`${id}-label`}>
+        <span id={`${id}-label`} className="mb-1.5 block text-sm font-bold text-slate-200">
+          {f.label}
+          {group && values.hero && (
+            <span className="ml-2 font-semibold text-slate-400">
+              Stories for {values.hero === "Girl" ? "girls" : "boys"}, {group.label.toLowerCase()}: {group.style.toLowerCase()}
+            </span>
+          )}
+        </span>
+        {list.length === 0 ? (
+          <p className="rounded-lg border-2 border-dashed border-slate-600 bg-slate-950 px-3 py-3 text-sm text-slate-400">
+            Pick girl or boy and the age first. Then you see the stories made for that age.
+          </p>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {list.map((st) => {
+              const on = value === st.villain;
+              return (
+                <button
+                  key={st.villain}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => onChange(st.villain)}
+                  className={`rounded-lg border-2 px-3 py-2.5 text-left transition ${
+                    on ? "border-black bg-yellow-300 text-black shadow-[3px_3px_0_#000]" : "border-slate-600 bg-slate-950 text-white hover:border-yellow-300"
+                  }`}
+                >
+                  <span className="block text-sm font-extrabold">{st.title}</span>
+                  <span className={`block text-xs ${on ? "text-black/75" : "text-slate-400"}`}>{st.blurb}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-bold text-slate-200">
@@ -75,6 +150,11 @@ function FieldInput({ f, value, onChange }: { f: Field; value: string; onChange:
         />
       ) : (
         <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inputCls}>
+          {f.placeholder && (
+            <option value="" disabled>
+              {f.placeholder}
+            </option>
+          )}
           {f.options?.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
@@ -114,7 +194,16 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
   const [error, setError] = useState("");
 
   const v = vals[edition];
-  const setVal = (k: string, value: string) => setVals((p) => ({ ...p, [edition]: { ...p[edition], [k]: value } }));
+  const setVal = (k: string, value: string) =>
+    setVals((p) => {
+      const next = { ...p[edition], [k]: value };
+      // girl/boy or age changed: keep the story only if it still fits, else take the first story that does
+      if (form.fields.some((f) => f.kind === "story") && (k === "hero" || k === "age")) {
+        const list = storiesFor(next.hero, next.age);
+        if (!list.some((s) => s.villain === next.villain)) next.villain = list[0]?.villain ?? "";
+      }
+      return { ...p, [edition]: next };
+    });
 
   useEffect(() => {
     if (!file) {
@@ -184,6 +273,11 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     e.preventDefault();
     setError("");
     if (!(v.name ?? "").trim()) return setError(`Please type the ${form.nameLabel.toLowerCase()}.`);
+    if (form.fields.some((f) => f.kind === "story")) {
+      if (!v.hero) return setError("Please pick girl or boy.");
+      if (ageOf(v.age) === null) return setError("Please pick the age.");
+      if (!storiesFor(v.hero, v.age).some((s) => s.villain === v.villain)) return setError("Please pick a story.");
+    }
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Please type a correct email. We send the preview there.");
     if (!file) return setError("Please add one clear photo.");
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return setError("The photo must be a JPG, PNG or WEBP picture.");
@@ -330,7 +424,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     {form.fields.map((f, i) => (
                       <div key={f.key} className={f.kind === "text" && i === 0 ? "sm:col-span-2" : f.key === "villain" || f.key === "power" ? "sm:col-span-2" : ""}>
-                        <FieldInput f={f} value={v[f.key] ?? ""} onChange={(val) => setVal(f.key, val)} />
+                        <FieldInput f={f} value={v[f.key] ?? ""} values={v} onChange={(val) => setVal(f.key, val)} />
                       </div>
                     ))}
                   </div>
@@ -556,6 +650,13 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                         />
                       </label>
+                      <div className="mt-3 flex gap-3 rounded-xl border-2 border-black bg-emerald-300 p-4 text-black shadow-[4px_4px_0_#000]">
+                        <span aria-hidden className="flex-none text-2xl leading-none">🔒</span>
+                        <div>
+                          <p className="comic-font text-xl tracking-wide">Your photo stays private</p>
+                          <p className="mt-1 text-sm font-semibold">{PHOTO_PROMISE}</p>
+                        </div>
+                      </div>
                       <div className="mt-3 rounded-xl border-2 border-black bg-yellow-300 p-4 text-black shadow-[4px_4px_0_#000]">
                         <p className="comic-font text-xl tracking-wide">Better photo = better hero</p>
                         <ul className="mt-2 grid gap-1.5 text-sm font-semibold">
@@ -580,7 +681,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                     <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-300">
                       <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 flex-none accent-yellow-300" />
                       <span>
-                        I am the parent or legal guardian, and I am allowed to share this photo. The photo is used only to make this comic and is deleted within {PROMISES.photoDeleteDays} days.
+                        I am the parent or legal guardian, and I am allowed to share this photo. The photo is used only to make this comic. It is deleted as soon as the comic is done, and always within {PROMISES.photoDeleteDays} days.
                       </span>
                     </label>
                   </div>

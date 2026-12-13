@@ -119,7 +119,7 @@ const kids: SampleComic = {
   id: "kids",
   edition: "Kids",
   available: true,
-  forWho: "Ages 3 to 11. The edition you can order today.",
+  forWho: "Ages 3 to 16. The edition you can order today.",
   title: "Leo & The Backyard Galaxy",
   heroName: "Leo",
   heroAge: "8",
