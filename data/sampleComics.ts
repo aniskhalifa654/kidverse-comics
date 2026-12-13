@@ -107,6 +107,8 @@ export type SampleComic = {
   dedication: string;
   /** Optional: real page images (cover first, back cover last). If set, they replace the drawn art. */
   pageImages?: string[];
+  /** Optional: a real hero picture used as the cover art (title and names still drawn on top). */
+  coverArt?: { src: string; alt: string };
 };
 
 export const EDITION_ORDER: EditionId[] = ["kids", "dad", "teacher", "grandparent"];

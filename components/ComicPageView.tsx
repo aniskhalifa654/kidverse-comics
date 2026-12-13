@@ -125,15 +125,26 @@ function Cover({ comic }: { comic: SampleComic }) {
   const long = comic.title.length > 34;
   return (
     <div className="relative h-full w-full" style={{ background: "#000" }}>
-      <ComicArt
-        scene={scene}
-        palette={comic.palette}
-        skin={comic.skin}
-        variant={comic.variant}
-        style={comic.artStyle}
-        alt={`Cover of ${comic.title}`}
-        className="absolute inset-0 h-full w-full"
-      />
+      {comic.coverArt ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={comic.coverArt.src}
+          alt={comic.coverArt.alt}
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: "center top" }}
+          draggable={false}
+        />
+      ) : (
+        <ComicArt
+          scene={scene}
+          palette={comic.palette}
+          skin={comic.skin}
+          variant={comic.variant}
+          style={comic.artStyle}
+          alt={`Cover of ${comic.title}`}
+          className="absolute inset-0 h-full w-full"
+        />
+      )}
       <div
         className="comic-font absolute left-[4%] right-[4%] top-[3%] z-[5] text-center text-black"
         style={{
@@ -141,7 +152,7 @@ function Cover({ comic }: { comic: SampleComic }) {
           border: "0.9cqw solid #000",
           boxShadow: "1cqw 1cqw 0 #000",
           padding: "1.6cqw 2cqw 1.2cqw",
-          fontSize: long ? "7.2cqw" : "9cqw",
+          fontSize: comic.coverArt ? (long ? "5.6cqw" : "6.8cqw") : long ? "7.2cqw" : "9cqw",
           lineHeight: 1.02,
           transform: "rotate(-1.5deg)",
         }}

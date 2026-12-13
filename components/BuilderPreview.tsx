@@ -13,6 +13,15 @@ import type { EditionId, SampleComic } from "@/data/sampleComics";
 import { ageGroupOf, ageOf, storiesFor } from "@/data/stories";
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, PROMO_CODES, SITE, money, priceWithCode } from "@/lib/config";
 
+/** The sample hero shown in the live preview card. Oliver is an AI-made test child, not a real customer. */
+const EXAMPLE_HERO = {
+  name: "Oliver",
+  hero: "/preview/oliver-hero.webp",
+  heroAlt: "Example hero made from one photo of Oliver, an AI-made sample child",
+  photo: "/preview/oliver-photo.webp",
+  photoAlt: "The AI-made sample photo of Oliver the hero was made from",
+};
+
 type Plan = "heroCard" | "digital" | "printed";
 type Mode = "guided" | "write";
 type Values = Record<string, string>;
@@ -222,6 +231,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
       heroAge: edition === "grandparent" ? v.age?.trim() || undefined : edition === "dad" ? "Dad" : undefined,
       alias,
       title: villain ? `${lead} & ${villain}` : base.title,
+      coverArt: edition === "kids" ? { src: EXAMPLE_HERO.hero, alt: EXAMPLE_HERO.heroAlt } : undefined,
     };
   }, [base, edition, v]);
 
@@ -633,7 +643,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
           {/* ------------------- live preview ------------------- */}
           <aside className="lg:sticky lg:top-24" aria-label="Live preview">
             <p className="mb-3 text-center text-xs font-extrabold uppercase tracking-widest text-slate-400">Live preview</p>
-            <div className="mx-auto w-full max-w-[300px]">
+            <div className="relative mx-auto w-full max-w-[300px]">
               <motion.div
                 key={`${edition}-${v.power ?? ""}`}
                 initial={{ rotate: -2, scale: 0.96 }}
@@ -644,7 +654,24 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
               >
                 <ComicPageView comic={live} page={{ kind: "cover" }} index={0} />
               </motion.div>
+              {live.coverArt && (
+                <>
+                  <span className="absolute -left-2 -top-3 z-10 rotate-[-8deg] rounded-md border-2 border-black bg-pink-500 px-2 py-0.5 text-[0.7rem] font-extrabold uppercase tracking-wider text-white shadow-[2px_2px_0_#000]">
+                    Example
+                  </span>
+                  <figure className="absolute -right-3 -top-4 z-10 w-[26%] rotate-[6deg] rounded-md border-2 border-black bg-white p-1 shadow-[3px_3px_0_#000]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={EXAMPLE_HERO.photo} alt={EXAMPLE_HERO.photoAlt} className="aspect-square w-full rounded-sm object-cover" />
+                    <figcaption className="mt-0.5 text-center text-[0.6rem] font-extrabold uppercase leading-none text-black">Photo</figcaption>
+                  </figure>
+                </>
+              )}
             </div>
+            {live.coverArt && (
+              <p className="mx-auto mt-4 max-w-[320px] text-center text-xs leading-snug text-slate-400">
+                Example made from one photo of {EXAMPLE_HERO.name}, an AI-made sample child. Your own child&apos;s hero comes free by email.
+              </p>
+            )}
 
             <div className="relative mx-auto mt-6 max-w-[320px] rounded-2xl border-[2.5px] border-black bg-white p-4 text-sm font-bold leading-snug text-black shadow-[4px_4px_0_#000]">
               <span aria-hidden className="absolute -top-2 left-8 h-4 w-4 rotate-45 border-l-[2.5px] border-t-[2.5px] border-black bg-white" />
