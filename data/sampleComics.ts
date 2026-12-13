@@ -78,6 +78,8 @@ export type ComicPage =
   | { kind: "cover" }
   | { kind: "panels"; panels: Panel[] } // 1 or 2 panels. Grandparent edition never goes above 2.
   | { kind: "hero-file" }
+  /** One page that shows the child's photo turning into the cartoon hero. */
+  | { kind: "photo-hero"; photo: string; hero: string; name: string }
   | { kind: "back" };
 
 export type SampleComic = {
@@ -107,6 +109,8 @@ export type SampleComic = {
   dedication: string;
   /** Optional: real page images (cover first, back cover last). If set, they replace the drawn art. */
   pageImages?: string[];
+  /** Optional: page names shown under the book (one per page). */
+  pageLabels?: string[];
   /** Optional: a real hero picture used as the cover art (title and names still drawn on top). */
   coverArt?: { src: string; alt: string };
 };
@@ -501,3 +505,32 @@ export function firstPanelScene(c: SampleComic): SceneId {
   }
   return "kid-treehouse";
 }
+
+/* ------------------------------------------------------------------ */
+/* Oliver: a real comic made by the KidVerse PC from one photo.         */
+/* Oliver is an AI-made sample child, not a real customer.              */
+/* Shown in the big sample book at the top of the home page.           */
+/* Pages live in public/samples/oliver/. Page 2 of his PDF is left out  */
+/* (an extra kid face in one panel).                                    */
+/* ------------------------------------------------------------------ */
+
+const O = "/samples/oliver";
+
+export const OLIVER_SAMPLE: SampleComic = {
+  ...kids,
+  id: "kids",
+  title: "Nova Star and the Stolen Dreams",
+  heroName: "Oliver",
+  heroAge: "5",
+  dedication: "Made for Oliver's family by KidVerse Comics",
+  pages: [
+    { kind: "cover" },
+    { kind: "photo-hero", photo: `${O}/photo.webp`, hero: "/preview/oliver-hero.webp", name: "Oliver" },
+    { kind: "panels", panels: [] },
+    { kind: "panels", panels: [] },
+    { kind: "panels", panels: [] },
+    { kind: "back" },
+  ],
+  pageImages: [`${O}/cover.webp`, "", `${O}/page-3.webp`, `${O}/page-4.webp`, `${O}/the-end.webp`, `${O}/talk-about-it.webp`],
+  pageLabels: ["Cover", "From photo to hero", "Story page", "Story page", "The end", "Talk about it"],
+};

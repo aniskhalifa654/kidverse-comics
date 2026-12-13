@@ -11,6 +11,8 @@ import type { Bubble, ComicPage, Panel, SampleComic } from "@/data/sampleComics"
 export function pageLabel(comic: SampleComic, index: number): string {
   const p = comic.pages[index];
   if (!p) return "";
+  if (comic.pageLabels?.[index]) return comic.pageLabels[index];
+  if (p.kind === "photo-hero") return "From photo to hero";
   if (p.kind === "cover") return "Cover";
   if (p.kind === "back") return "Back cover";
   if (p.kind === "hero-file") return "Hero file";
@@ -217,6 +219,39 @@ function HeroFile({ comic }: { comic: SampleComic }) {
   );
 }
 
+function PhotoHero({ page, comic }: { page: Extract<ComicPage, { kind: "photo-hero" }>; comic: SampleComic }) {
+  return (
+    <div className="relative flex h-full w-full flex-col items-center text-black" style={{ background: comic.palette.paper, padding: "6cqw 6cqw 5cqw" }}>
+      <div aria-hidden className="halftone-light pointer-events-none absolute inset-0 opacity-30" />
+      <div className="comic-font relative text-center" style={{ fontSize: "8cqw", lineHeight: 1, color: comic.palette.accent }}>
+        ONE PHOTO
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={page.photo}
+        alt={`The photo of ${page.name} that was sent`}
+        className="relative mt-[3cqw] -rotate-3 bg-white object-cover"
+        style={{ width: "40cqw", height: "40cqw", padding: "1.6cqw 1.6cqw 5cqw", border: "0.5cqw solid #000", boxShadow: "1cqw 1cqw 0 #000" }}
+        draggable={false}
+      />
+      <div aria-hidden className="comic-font relative" style={{ fontSize: "10cqw", lineHeight: 1, marginTop: "1cqw" }}>
+        ↓
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={page.hero}
+        alt={`${page.name} drawn as a cartoon superhero`}
+        className="relative rotate-2 object-cover object-top"
+        style={{ width: "54cqw", flex: "1 1 0", minHeight: 0, border: "0.8cqw solid #000", boxShadow: "1.2cqw 1.2cqw 0 #000" }}
+        draggable={false}
+      />
+      <div className="comic-font relative mt-[3.5cqw] text-center" style={{ fontSize: "7cqw", lineHeight: 1 }}>
+        {page.name.toUpperCase()} THE HERO!
+      </div>
+    </div>
+  );
+}
+
 function Back({ comic }: { comic: SampleComic }) {
   return (
     <div className="relative h-full w-full" style={{ background: "#000" }}>
@@ -271,6 +306,8 @@ export default function ComicPageView({ comic, page, index }: { comic: SampleCom
         <Back comic={comic} />
       ) : page.kind === "hero-file" ? (
         <HeroFile comic={comic} />
+      ) : page.kind === "photo-hero" ? (
+        <PhotoHero page={page} comic={comic} />
       ) : (
         <div className="flex h-full w-full flex-col" style={{ background: comic.palette.paper, padding: "3cqw", gap: "3cqw" }}>
           {page.panels.map((p) => (

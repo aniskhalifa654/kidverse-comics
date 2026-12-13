@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import EditionTabs from "@/components/EditionTabs";
 import Flipbook3D from "@/components/Flipbook3D";
-import { SAMPLE_COMICS } from "@/data/sampleComics";
+import { OLIVER_SAMPLE, SAMPLE_COMICS } from "@/data/sampleComics";
 import type { EditionId } from "@/data/sampleComics";
 import { PROMISES, SITE } from "@/lib/config";
 
@@ -22,7 +22,8 @@ export default function HeroFlipbook({
   onMakeLikeThis: (id: EditionId) => void;
   onPreview: () => void;
 }) {
-  const comic = SAMPLE_COMICS[edition];
+  // The Kids book shows Oliver's real comic (an AI-made sample child), made by the same machine that makes orders.
+  const comic = edition === "kids" ? OLIVER_SAMPLE : SAMPLE_COMICS[edition];
 
   // Only real facts. No fake review counts or "sold" numbers.
   const badges = [
@@ -121,7 +122,9 @@ export default function HeroFlipbook({
           </div>
 
           <p className="mx-auto mt-4 max-w-md text-center text-xs leading-relaxed text-slate-400">
-            Sample illustrations. In your real comic the hero has your child&apos;s face and name.
+            {edition === "kids"
+              ? "Real pages made from one photo of Oliver, an AI-made sample child (not a real customer). In your real comic the hero has your child's face and name."
+              : "Sample illustrations. In your real comic the hero has your child's face and name."}
           </p>
 
           <div className="mt-4 flex flex-col items-center gap-2">
