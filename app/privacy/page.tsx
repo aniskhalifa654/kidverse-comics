@@ -29,7 +29,7 @@ export default function Privacy() {
         <li>The details you type into the builder (for example the hero name and story choices).</li>
         <li>Your email address, so we can send the preview and the comic.</li>
         <li>If you ask us to tell you when a coming-soon book (like Super Dad) is ready: your email and which book. We keep this private and use it only to send you that one launch message. Ask us any time and we delete it.</li>
-        <li>For printed booklets only: your delivery address, which you give on the Stripe payment page.</li>
+        <li>For printed booklets only: your name, delivery address and phone number, which you give on the Stripe payment page. The delivery company needs the phone number.</li>
       </ul>
 
       <h2>What we do with it</h2>
@@ -63,7 +63,7 @@ export default function Privacy() {
       <ul>
         <li>Cloudflare hosts this website and stores uploaded photos for a short time.</li>
         <li>Stripe processes payments.</li>
-        <li>For printed booklets, our print partner receives your name, delivery address and the finished booklet so it can be printed and posted.</li>
+        <li>For printed booklets, our print partner (Lulu) receives your name, delivery address, phone number and the finished booklet so it can be printed and posted.</li>
         <li>An email service delivers our messages to you.</li>
       </ul>
       <p>We do not share your data with anyone else, except if the law requires it.</p>

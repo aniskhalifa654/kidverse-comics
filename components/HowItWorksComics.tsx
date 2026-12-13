@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
-import { PROMISES } from "@/lib/config";
+import { FLAGS, PROMISES } from "@/lib/config";
 
 /**
  * "How it works" told as a 3-panel comic strip.
@@ -118,7 +118,7 @@ const STEPS: Step[] = [
     badge: "BOOM!",
     badgeColor: "#fb923c",
     title: "3. Get the full comic",
-    bubbles: [`The PDF comic lands in your email within ${PROMISES.comicHours} hours of paying.`, `A printed booklet is coming ${PROMISES.printedShipsFrom}.`],
+    bubbles: [`The PDF comic lands in your email within ${PROMISES.comicHours} hours of paying.`, FLAGS.printedOnSale ? "Or get it printed: the booklet is posted to your door." : `A printed booklet is coming ${PROMISES.printedShipsFrom}.`],
     bg: "#fde68a",
     art: ComicArtStep,
   },

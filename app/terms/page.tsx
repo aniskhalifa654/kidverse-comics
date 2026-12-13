@@ -16,7 +16,11 @@ export default function Terms() {
       <ul>
         <li>A free cover preview, sent by email within {PROMISES.previewHours} hours of your order.</li>
         <li>If you like it and pay, the full comic as a PDF by email within {PROMISES.comicHours} hours of payment.</li>
-        <li>Optional printed booklet, delivered in the United States only, once printed booklets are on sale.</li>
+        <li>
+          Optional printed booklet, delivered in the United States only. It is printed and posted by our print partner and
+          arrives {PROMISES.printedArrives}. The dates we show are estimates, not promises. The PDF still comes by email
+          within {PROMISES.comicHours} hours of payment.
+        </li>
       </ul>
 
       <h2>Prices</h2>

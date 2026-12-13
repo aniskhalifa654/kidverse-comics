@@ -22,7 +22,7 @@
  * An email problem never stops an order: the order is saved first, emails are sent after.
  */
 
-import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PROMISES, SITE, findPromo } from "../../lib/config";
+import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PROMISES, SITE, findPromo, printArrival } from "../../lib/config";
 
 interface R2ObjectBody {
   key: string;
@@ -148,6 +148,13 @@ async function sendOrderEmails(env: Env, o: OrderDetails): Promise<void> {
   const hero = o.name || "your hero";
   const pay = payLink(o);
   const planName = PLAN_NAMES[o.plan] ?? o.plan;
+  // Printed: the PDF still comes by email first; the book is posted to the address typed on the Stripe page.
+  const arrival = o.plan === "printed" && FLAGS.printedOnSale ? printArrival(new Date()) : null;
+  const bookLine = arrival
+    ? `The printed book is posted to the address you type on the payment page. Paid today, it should arrive about ${arrival.text}${
+        arrival.afterChristmas ? " (after Christmas)" : ""
+      }. We email you the exact estimate and the tracking link.`
+    : "";
 
   const parentText = [
     `Hi!`,
@@ -157,6 +164,7 @@ async function sendOrderEmails(env: Env, o: OrderDetails): Promise<void> {
     `What happens next:`,
     `1. Your free cover preview arrives at this email, usually within an hour (up to ${PROMISES.previewHours} hours on busy days).`,
     `2. If you love it, pay and the full comic arrives as a PDF within ${PROMISES.comicHours} hours.`,
+    ...(bookLine ? [`   ${bookLine}`] : []),
     `3. ${PHOTO_PROMISE}`,
     ``,
     `You picked: ${planName}${o.promo ? ` (code ${o.promo})` : ""}`,
@@ -175,7 +183,7 @@ async function sendOrderEmails(env: Env, o: OrderDetails): Promise<void> {
 <p style="margin-bottom:4px"><b>What happens next</b></p>
 <ol style="margin-top:0">
 <li>Your free cover preview arrives at this email, usually within an hour (up to ${PROMISES.previewHours} hours on busy days).</li>
-<li>If you love it, pay and the full comic arrives as a PDF within ${PROMISES.comicHours} hours.</li>
+<li>If you love it, pay and the full comic arrives as a PDF within ${PROMISES.comicHours} hours.${bookLine ? ` ${esc(bookLine)}` : ""}</li>
 <li>${esc(PHOTO_PROMISE)}</li>
 </ol>
 <p>You picked: <b>${esc(planName)}</b>${o.promo ? ` (code ${esc(o.promo)})` : ""}</p>

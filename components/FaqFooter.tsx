@@ -15,7 +15,9 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Can I get a printed book?",
-    a: `Printed booklets (${money(PRICES.printed)}, free shipping) open in ${PROMISES.printedShipsFrom} and ship to ${PROMISES.printedShipsTo} only. The PDF comes with it.`,
+    a: FLAGS.printedOnSale
+      ? `Yes. The printed booklet (${money(PRICES.printed)}, free shipping) ships to ${PROMISES.printedShipsTo} only. The PDF comes to your email right away, and the book is printed and posted by our print partner. It arrives ${PROMISES.printedArrives}. We email you the delivery estimate and the tracking link.`
+      : `Printed booklets (${money(PRICES.printed)}, free shipping) open in ${PROMISES.printedShipsFrom} and ship to ${PROMISES.printedShipsTo} only. The PDF comes with it.`,
   },
   {
     q: "What if the face does not look right?",

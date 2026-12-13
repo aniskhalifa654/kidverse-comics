@@ -12,6 +12,9 @@
  *   orders/<order-id>/paid.json        when the payment carries the order number (the site's pay button and
  *                                      the order email both add it as client_reference_id)
  *   payments/<checkout-session-id>.json when someone paid without an order number (you match it by email)
+ *
+ * Printed comics: the Printed Comic payment link collects a US shipping address and a phone number. They are saved
+ * in paid.json as "shipping" so the PC can send the book to Lulu. Only printed orders have it.
  */
 
 import { SITE } from "../../lib/config";
@@ -79,6 +82,16 @@ async function tellOwner(env: Env, subject: string, lines: string[]): Promise<vo
   if (!res.ok) console.log("email failed", res.status, (await res.text()).slice(0, 300));
 }
 
+type StripeAddress = {
+  line1?: string | null;
+  line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
+};
+type ShippingDetails = { name?: string | null; phone?: string | null; address?: StripeAddress | null } | null;
+
 type Session = {
   id?: string;
   object?: string;
@@ -87,9 +100,32 @@ type Session = {
   amount_total?: number | null;
   currency?: string | null;
   payment_link?: string | null;
-  customer_details?: { email?: string | null } | null;
+  customer_details?: { email?: string | null; name?: string | null; phone?: string | null } | null;
   customer_email?: string | null;
+  /** Older Stripe API versions */
+  shipping_details?: ShippingDetails;
+  /** Newer Stripe API versions (2025 and later) */
+  collected_information?: { shipping_details?: ShippingDetails } | null;
 };
+
+const clip = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) : "");
+
+/** The delivery address from a paid Checkout Session, or null when none was collected (Hero Card, Digital). */
+function shippingOf(s: Session) {
+  const d = s.collected_information?.shipping_details || s.shipping_details;
+  const a = d?.address;
+  if (!d || !a || !a.line1) return null;
+  return {
+    name: clip(d.name || s.customer_details?.name, 80),
+    line1: clip(a.line1, 120),
+    line2: clip(a.line2, 120),
+    city: clip(a.city, 80),
+    state: clip(a.state, 40),
+    postcode: clip(a.postal_code, 20),
+    country: clip(a.country, 2).toUpperCase(),
+    phone: clip(d.phone || s.customer_details?.phone, 30),
+  };
+}
 
 export async function onRequestPost(ctx: Ctx): Promise<Response> {
   const { request, env } = ctx;
@@ -126,6 +162,7 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
     currency,
     email,
     orderId,
+    ...(shippingOf(s) ? { shipping: shippingOf(s) } : {}),
   };
 
   const key = orderId ? `orders/${orderId}/paid.json` : `payments/${(s.id || event.id || crypto.randomUUID()).replace(/[^A-Za-z0-9_-]/g, "")}.json`;
@@ -143,6 +180,7 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
       `Email: ${email || "-"}`,
       `Order: ${orderId || "none. Match it to an order by email."}`,
       `Stripe checkout: ${s.id ?? "-"}`,
+      ...(record.shipping ? [`Printed comic: ships to ${record.shipping.city}, ${record.shipping.state} ${record.shipping.country}`] : []),
     ],
   ).catch((e) => console.log("email error", String(e).slice(0, 300)));
   if (typeof ctx.waitUntil === "function") ctx.waitUntil(mail);

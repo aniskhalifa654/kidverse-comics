@@ -12,6 +12,10 @@ export default function Thanks() {
           Your payment went through. Your comic is being finished now. It will arrive by email within{" "}
           {PROMISES.comicHours} hours. Check your spam folder if you do not see it.
         </p>
+        <p className="mt-4 text-slate-300">
+          Bought the printed book? It is printed and posted by our print partner after your comic is made. We email you
+          the delivery estimate when it goes to print, and the tracking link when it ships.
+        </p>
         <p className="mt-4 text-slate-400">
           Questions? Email <a className="font-bold text-white underline" href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </p>

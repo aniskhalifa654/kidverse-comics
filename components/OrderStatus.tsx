@@ -1,5 +1,6 @@
 "use client";
 
+import PrintArrival from "./PrintArrival";
 import { useEffect, useMemo, useState } from "react";
 import { FLAGS, PAYMENT_LINKS, PRICES, PROMISES, money, priceWithCode } from "@/lib/config";
 
@@ -223,6 +224,11 @@ export default function OrderStatus({
             {plan === "heroCard" ? "Hero Card" : plan === "printed" ? "Printed Comic" : "Digital Comic"}: {money(plan === "heroCard" ? PRICES.heroCard : priceWithCode(PRICES[plan], promo || null))}. You pay on
             Stripe&apos;s secure page, and promo codes go there too.{" "}
             {status === "ready" ? `It arrives at your email within ${PROMISES.comicHours} hours of payment.` : "Or wait for your free preview and pay then."}
+            {plan === "printed" && (
+              <>
+                {" "}The printed book is posted to the address you give on the payment page. <PrintArrival />
+              </>
+            )}
           </p>
           <a
             href={payHref}

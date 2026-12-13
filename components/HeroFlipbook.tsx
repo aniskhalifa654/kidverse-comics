@@ -5,7 +5,7 @@ import EditionTabs from "@/components/EditionTabs";
 import Flipbook3D from "@/components/Flipbook3D";
 import { OLIVER_SAMPLE, SAMPLE_COMICS } from "@/data/sampleComics";
 import type { EditionId } from "@/data/sampleComics";
-import { PROMISES, SITE } from "@/lib/config";
+import { FLAGS, PROMISES, SITE } from "@/lib/config";
 
 /**
  * Hero: headline on the left, edition switcher + 3D flipbook on the right.
@@ -30,7 +30,7 @@ export default function HeroFlipbook({
     "Free cover preview",
     `Photo deleted within ${PROMISES.photoDeleteDays} days`,
     `Comic by email within ${PROMISES.comicHours} hours`,
-    `Printed booklet from ${PROMISES.printedShipsFrom} (US only)`,
+    FLAGS.printedOnSale ? "Printed booklet, free US shipping" : `Printed booklet from ${PROMISES.printedShipsFrom} (US only)`,
   ];
 
   return (

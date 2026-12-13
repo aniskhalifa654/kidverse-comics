@@ -11,6 +11,7 @@ import type { Field } from "@/data/builderFields";
 import { SAMPLE_COMICS, firstPanelScene } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
 import { ageGroupOf, ageOf, storiesFor } from "@/data/stories";
+import PrintArrival, { usePrintArrival } from "./PrintArrival";
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, SITE, findPromo, money, priceWithCode } from "@/lib/config";
 
 /** The sample hero shown in the live preview card. Oliver is an AI-made test child, not a real customer. */
@@ -329,13 +330,16 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     return `mailto:${SITE.email}?subject=${encodeURIComponent(`${base.edition} edition waitlist`)}&body=${encodeURIComponent(body)}`;
   }, [base.edition, form.fields, v]);
 
+  const arrival = usePrintArrival();
   const tiers: { id: Plan; name: string; blurb: string; soon?: string }[] = [
     { id: "heroCard", name: "Hero Card", blurb: "The cover as a collectible digital card (PNG)." },
     { id: "digital", name: "Digital Comic", blurb: `Full comic as a PDF, in your email within ${PROMISES.comicHours} hours of payment.` },
     {
       id: "printed",
       name: "Printed Comic",
-      blurb: "Full-color printed booklet, free US shipping. The PDF is included.",
+      blurb: `Full-color printed booklet, free US shipping. The PDF comes to your email right away; the book should arrive ${
+        arrival ? `about ${arrival.text}${arrival.afterChristmas ? " (after Christmas)" : ""}` : PROMISES.printedArrives
+      }.`,
       soon: FLAGS.printedOnSale ? undefined : `Opens in ${PROMISES.printedShipsFrom}`,
     },
   ];
@@ -735,6 +739,11 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                 {plan === "digital" ? "Digital Comic (PDF)" : plan === "heroCard" ? "Hero Card" : "Printed Comic"}
                 {promo && plan !== "heroCard" ? ` with ${promo}` : ""}
               </p>
+              {plan === "printed" && (
+                <p className="mt-2 text-xs leading-snug text-slate-300">
+                  <PrintArrival />
+                </p>
+              )}
             </div>
           </aside>
         </div>

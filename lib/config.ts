@@ -63,8 +63,8 @@ export const PAYMENT_LINKS: Record<"heroCard" | "digital" | "printed", string> =
 };
 
 export const FLAGS = {
-  /** Flip to true in January, after you have held the test booklet. */
-  printedOnSale: false,
+  /** true = parents can buy the Printed Comic. Turn on only when the PC update (v27) runs with LULU_MODE=live. */
+  printedOnSale: true,
   /** Set to true after you add the /privacy and /terms pages. Until then the footer hides those links. */
   legalPagesReady: true,
 };
@@ -89,7 +89,75 @@ export const PROMISES = {
   photoDeleteDays: 3,
   printedShipsFrom: "January",
   printedShipsTo: "the United States",
+  /** Plain words for pages that are built once (no exact date): FAQ, badges, terms. */
+  printedArrives: "about 2 to 3 weeks after you pay (longer in December)",
 } as const;
+
+/**
+ * How long a printed comic takes, in business days (Mon to Fri, not counting Christmas Day and New Year's Day).
+ * Lulu (our print partner) says production takes 3 to 5 business days, and often 7 to 10 or more in the holiday
+ * season (help.api.lulu.com, "What is the production time for an order?"). Shipping days are our own careful guess
+ * for US ground delivery: change shipDays once real orders show the true times. Lulu's own estimate for each order
+ * is emailed to the parent when the book goes to print.
+ */
+export const PRINT_TIMES = {
+  makeDays: 1,
+  productionDays: [3, 5] as const,
+  holidayProductionDays: [7, 10] as const,
+  shipDays: [3, 8] as const,
+};
+
+function isHolidaySeason(d: Date): boolean {
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
+  return (m === 11 && day >= 15) || m === 12 || (m === 1 && day <= 10);
+}
+
+function addBusinessDays(start: Date, days: number): Date {
+  const d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  let left = days;
+  while (left > 0) {
+    d.setDate(d.getDate() + 1);
+    const wd = d.getDay();
+    const closed = (d.getMonth() === 11 && d.getDate() === 25) || (d.getMonth() === 0 && d.getDate() === 1);
+    if (wd !== 0 && wd !== 6 && !closed) left--;
+  }
+  return d;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Dec 29" */
+export function shortDate(d: Date): string {
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+/**
+ * When a printed comic paid for today should arrive: a range of dates, plus whether it misses Christmas.
+ * Use it only in the browser or in a server function (the result depends on today's date).
+ */
+export function printArrival(paidOn: Date = new Date()): {
+  from: Date;
+  to: Date;
+  text: string;
+  /** Even the earliest date is after Christmas Eve. */
+  afterChristmas: boolean;
+  /** The latest date is after Christmas Eve (it may still come before). */
+  mayMissChristmas: boolean;
+} {
+  const prod = isHolidaySeason(paidOn) ? PRINT_TIMES.holidayProductionDays : PRINT_TIMES.productionDays;
+  const from = addBusinessDays(paidOn, PRINT_TIMES.makeDays + prod[0] + PRINT_TIMES.shipDays[0]);
+  const to = addBusinessDays(paidOn, PRINT_TIMES.makeDays + prod[1] + PRINT_TIMES.shipDays[1]);
+  const xmas = new Date(paidOn.getFullYear(), 11, 24);
+  const season = paidOn.getMonth() >= 10; // November or December: Christmas this year
+  return {
+    from,
+    to,
+    text: `${shortDate(from)} to ${shortDate(to)}`,
+    afterChristmas: season && from > xmas,
+    mayMissChristmas: season && to > xmas,
+  };
+}
 
 /**
  * The photo promise, word for word, shown next to the photo upload, in the FAQ and on the Privacy page.
