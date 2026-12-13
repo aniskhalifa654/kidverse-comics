@@ -59,6 +59,9 @@ function initialValues(): Record<EditionId, Values> {
   return out;
 }
 
+const MESSAGE_MAX = 200;
+const MESSAGE_FROM_MAX = 40;
+
 const inputCls =
   "w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3 py-2.5 text-base text-white placeholder:text-slate-500 focus:border-yellow-300 focus:outline-none";
 
@@ -187,6 +190,9 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
   const [promo, setPromo] = useState<string | null>(null);
   const [promoMsg, setPromoMsg] = useState("");
   const [email, setEmail] = useState("");
+  // Optional note from the parent. The PC prints it on a page right after the cover.
+  const [message, setMessage] = useState("");
+  const [messageFrom, setMessageFrom] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [thumb, setThumb] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
@@ -276,6 +282,8 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     fd.set("promo", promo ?? "");
     fd.set("email", email.trim());
     Object.entries(v).forEach(([k, val]) => fd.set(k, val));
+    fd.set("message", message.trim().slice(0, MESSAGE_MAX));
+    fd.set("messageFrom", messageFrom.trim().slice(0, MESSAGE_FROM_MAX));
     fd.set("photo", file);
     fd.set("website", trap); // hidden spam trap, must stay empty
 
@@ -380,6 +388,48 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                         <FieldInput f={f} value={v[f.key] ?? ""} values={v} onChange={(val) => setVal(f.key, val)} />
                       </div>
                     ))}
+                  </div>
+
+                  <div className="mt-6 rounded-xl border-2 border-dashed border-pink-400/70 bg-pink-500/10 p-4">
+                    <p className="text-sm font-extrabold text-pink-200">
+                      💌 A message for your child <span className="font-normal text-slate-400">(optional)</span>
+                    </p>
+                    <p className="mt-1 text-xs text-slate-400">We print it on its own page, right after the cover. Leave it empty and we add a short &quot;You are our hero&quot; note.</p>
+                    <div className="mt-3 grid gap-3">
+                      <div>
+                        <label htmlFor="fld-message" className="mb-1.5 block text-sm font-bold text-slate-200">
+                          Your message
+                        </label>
+                        <textarea
+                          id="fld-message"
+                          rows={3}
+                          maxLength={MESSAGE_MAX}
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value.replace(/[\r\n]+/g, " ").slice(0, MESSAGE_MAX))}
+                          placeholder={`You are our hero, ${(v.name ?? "").trim() || "Leo"}. Keep being brave!`}
+                          className={`${inputCls} resize-none`}
+                          aria-describedby="fld-message-count"
+                        />
+                        <p id="fld-message-count" className={`mt-1 text-right text-xs ${message.length >= MESSAGE_MAX ? "text-amber-300" : "text-slate-400"}`}>
+                          {message.length} / {MESSAGE_MAX} letters
+                        </p>
+                      </div>
+                      <div>
+                        <label htmlFor="fld-message-from" className="mb-1.5 block text-sm font-bold text-slate-200">
+                          From
+                        </label>
+                        <input
+                          id="fld-message-from"
+                          type="text"
+                          maxLength={MESSAGE_FROM_MAX}
+                          value={messageFrom}
+                          onChange={(e) => setMessageFrom(e.target.value)}
+                          placeholder="Mom and Dad"
+                          className={inputCls}
+                          autoComplete="off"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </motion.div>
               ) : (

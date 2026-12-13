@@ -96,6 +96,9 @@ type OrderDetails = {
   genre: string;
   power: string;
   villain: string;
+  /** Optional note from the parent, printed on the page after the cover (the PC reads these two names). */
+  message?: string;
+  messageFrom?: string;
   photoFile: string;
   viewKey?: string;
 };
@@ -189,6 +192,7 @@ ${pay ? `<p><a href="${esc(pay)}" style="display:inline-block;background:#ffd23f
     ["Parent email", o.parentEmail],
     ["Child name", o.name],
     ["Age", o.age],
+    ["Message", o.message ? `${o.message}${o.messageFrom ? ` (from ${o.messageFrom})` : ""}` : "(none, default note)"],
     ["Hero", o.hero],
     ["Adventure", o.genre],
     ["Power", o.power],
@@ -278,6 +282,8 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
     genre: clean(form.get("genre"), 40),
     power: clean(form.get("power"), 60),
     villain: clean(form.get("villain"), 60),
+    message: clean(form.get("message"), 200),
+    messageFrom: clean(form.get("messageFrom"), 40),
     photoFile: `photo.${TYPES[kind]}`,
     parentConfirmed: true,
     viewKey: key,
