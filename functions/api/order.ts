@@ -22,7 +22,7 @@
  * An email problem never stops an order: the order is saved first, emails are sent after.
  */
 
-import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PROMISES, SITE } from "../../lib/config";
+import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PROMISES, SITE, findPromo } from "../../lib/config";
 
 interface R2ObjectBody {
   key: string;
@@ -45,7 +45,6 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const EDITIONS = new Set(["kids", "dad", "teacher", "grandparent"]);
 const PLANS = new Set(["heroCard", "digital", "printed"]);
-const PROMOS = new Set(["", "LAUNCH5", "HERO25"]);
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -252,7 +251,7 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "bad_email" }, 400);
   if (edition !== "kids") return json({ ok: false, error: "edition_not_open" }, 400);
   if (!PLANS.has(plan)) return json({ ok: false, error: "bad_plan" }, 400);
-  if (!PROMOS.has(promo)) return json({ ok: false, error: "bad_promo" }, 400);
+  if (promo && !findPromo(promo)) return json({ ok: false, error: "bad_promo" }, 400);
 
   const photo = form.get("photo");
   if (!(photo instanceof File)) return json({ ok: false, error: "no_photo" }, 400);

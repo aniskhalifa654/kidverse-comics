@@ -22,11 +22,33 @@ export type PromoCode = {
   note: string;
 };
 
-/** Must match the promotion codes you create in Stripe (same names, same amounts). */
-export const PROMO_CODES: Record<string, PromoCode> = {
-  LAUNCH5: { label: "Launch offer", kind: "amount", value: 5, note: "$5 off, first 20 orders" },
-  HERO25: { label: "Sibling and friend offer", kind: "percent", value: 25, note: "25% off" },
+/**
+ * Must match the promotion codes you create in Stripe (same names, same amounts).
+ * The code names are NOT written here, so nobody can read them in the website's files.
+ * Each key is promoKey("THECODE"). To add a code, run this in the project folder and copy the key:
+ *   node -e "let h=0x811c9dc5;for(const c of 'kv:'+process.argv[1].toUpperCase()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}console.log(h.toString(36))" NEWCODE
+ * The order form and functions/api/order.ts both check codes with findPromo, so this is the only list.
+ */
+const PROMO_CODES: Record<string, PromoCode> = {
+  "1cyfqrs": { label: "Launch offer", kind: "amount", value: 5, note: "$5 off, first 20 orders" },
+  "1ts6ut3": { label: "Sibling and friend offer", kind: "percent", value: 25, note: "25% off" },
 };
+
+/** A short scrambled key for a promo code, so the real code names are not in the page files. */
+export function promoKey(code: string): string {
+  let h = 0x811c9dc5;
+  for (const c of "kv:" + code.trim().toUpperCase()) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(36);
+}
+
+/** The offer for a typed code, or null when the code is not valid. */
+export function findPromo(code: string | null | undefined): PromoCode | null {
+  if (!code || !code.trim()) return null;
+  return PROMO_CODES[promoKey(code)] ?? null;
+}
 
 /**
  * Paste your three live links from Stripe here (they start with https://buy.stripe.com/).
@@ -85,7 +107,7 @@ export function money(n: number): string {
 /** Price after a promo code. Never goes below zero. */
 export function priceWithCode(base: number, code: string | null): number {
   if (!code) return base;
-  const promo = PROMO_CODES[code.toUpperCase()];
+  const promo = findPromo(code);
   if (!promo) return base;
   const off = promo.kind === "amount" ? promo.value : (base * promo.value) / 100;
   return Math.max(0, Math.round((base - off) * 100) / 100);

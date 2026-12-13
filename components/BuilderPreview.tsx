@@ -11,7 +11,7 @@ import type { Field } from "@/data/builderFields";
 import { SAMPLE_COMICS, firstPanelScene } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
 import { ageGroupOf, ageOf, storiesFor } from "@/data/stories";
-import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, PROMO_CODES, SITE, money, priceWithCode } from "@/lib/config";
+import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, SITE, findPromo, money, priceWithCode } from "@/lib/config";
 
 /** The sample hero shown in the live preview card. Oliver is an AI-made test child, not a real customer. */
 const EXAMPLE_HERO = {
@@ -245,7 +245,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
       setPromoMsg("");
       return;
     }
-    const p = PROMO_CODES[code];
+    const p = findPromo(code);
     if (!p) {
       setPromo(null);
       setPromoMsg("That code is not valid. Check the spelling.");
@@ -489,7 +489,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                     }
                   }}
                   className={`${inputCls} uppercase`}
-                  placeholder="LAUNCH5"
+                  placeholder="Enter code"
                   autoComplete="off"
                 />
               </div>
