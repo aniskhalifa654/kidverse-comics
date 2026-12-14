@@ -14,7 +14,8 @@
  *   payments/<checkout-session-id>.json when someone paid without an order number (you match it by email)
  *
  * Printed comics: the Printed Comic payment link collects a US shipping address and a phone number. They are saved
- * in paid.json as "shipping" so the PC can send the book to Lulu. Only printed orders have it.
+ * in paid.json as "shipping" so the PC can send the book to Lulu. Only printed orders have it. It also says which
+ * shipping rate the parent picked (speed "standard" = free, "express" = paid) so the PC picks Lulu's matching speed.
  */
 
 import { SITE } from "../../lib/config";
@@ -106,6 +107,8 @@ type Session = {
   shipping_details?: ShippingDetails;
   /** Newer Stripe API versions (2025 and later) */
   collected_information?: { shipping_details?: ShippingDetails } | null;
+  /** The shipping rate the parent picked at checkout (free standard or paid express). */
+  shipping_cost?: { amount_total?: number | null; shipping_rate?: string | { id?: string } | null } | null;
 };
 
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) : "");
@@ -124,7 +127,17 @@ function shippingOf(s: Session) {
     postcode: clip(a.postal_code, 20),
     country: clip(a.country, 2).toUpperCase(),
     phone: clip(d.phone || s.customer_details?.phone, 30),
+    // "express" when the parent paid for faster shipping at checkout, else "standard" (free). The PC sends express
+    // books to Lulu as EXPEDITED (FedEx 2 Day) and standard ones by MAIL.
+    speed: paidShipping(s) > 0 ? "express" : "standard",
+    paid: paidShipping(s).toFixed(2),
   };
+}
+
+/** Dollars the parent paid for shipping (0 for free shipping). */
+function paidShipping(s: Session): number {
+  const c = s.shipping_cost?.amount_total;
+  return typeof c === "number" && c > 0 ? c / 100 : 0;
 }
 
 export async function onRequestPost(ctx: Ctx): Promise<Response> {
@@ -180,7 +193,11 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
       `Email: ${email || "-"}`,
       `Order: ${orderId || "none. Match it to an order by email."}`,
       `Stripe checkout: ${s.id ?? "-"}`,
-      ...(record.shipping ? [`Printed comic: ships to ${record.shipping.city}, ${record.shipping.state} ${record.shipping.country}`] : []),
+      ...(record.shipping
+        ? [`Printed comic: ships to ${record.shipping.city}, ${record.shipping.state} ${record.shipping.country}, ${
+            record.shipping.speed === "express" ? `EXPRESS shipping (parent paid ${record.shipping.paid})` : "free standard shipping"
+          }`]
+        : []),
     ],
   ).catch((e) => console.log("email error", String(e).slice(0, 300)));
   if (typeof ctx.waitUntil === "function") ctx.waitUntil(mail);

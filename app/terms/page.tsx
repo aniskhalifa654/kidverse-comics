@@ -26,7 +26,7 @@ export default function Terms() {
       <h2>Prices</h2>
       <p>
         Hero Card {money(PRICES.heroCard)}, Digital comic {money(PRICES.digital)}, Printed booklet{" "}
-        {money(PRICES.printed)} (shipping included). Prices are in US dollars. Promo codes work only where they say so.
+        {money(PRICES.printed)} (free US shipping, or {money(PRICES.expressShipping)} for express shipping, chosen at checkout). Prices are in US dollars. Promo codes work only where they say so.
         Taxes, if any apply, are shown at checkout.
       </p>
 

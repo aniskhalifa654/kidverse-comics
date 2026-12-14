@@ -13,6 +13,8 @@ export const PRICES = {
   heroCard: 4.99,
   digital: 14.99,
   printed: 29.99,
+  /** Optional faster post for a printed comic (FedEx 2 Day). Standard post is free. Must match the Stripe shipping rate. */
+  expressShipping: 16.99,
 } as const;
 
 export type PromoCode = {
@@ -105,6 +107,8 @@ export const PRINT_TIMES = {
   productionDays: [3, 5] as const,
   holidayProductionDays: [7, 10] as const,
   shipDays: [3, 8] as const,
+  /** Express (FedEx 2 Day, $16.99 at checkout): Lulu's sandbox says 1 to 2 days in transit; 1 to 3 to be careful. */
+  expressShipDays: [1, 3] as const,
 };
 
 function isHolidaySeason(d: Date): boolean {
@@ -136,7 +140,7 @@ export function shortDate(d: Date): string {
  * When a printed comic paid for today should arrive: a range of dates, plus whether it misses Christmas.
  * Use it only in the browser or in a server function (the result depends on today's date).
  */
-export function printArrival(paidOn: Date = new Date()): {
+export function printArrival(paidOn: Date = new Date(), speed: "standard" | "express" = "standard"): {
   from: Date;
   to: Date;
   text: string;
@@ -146,8 +150,9 @@ export function printArrival(paidOn: Date = new Date()): {
   mayMissChristmas: boolean;
 } {
   const prod = isHolidaySeason(paidOn) ? PRINT_TIMES.holidayProductionDays : PRINT_TIMES.productionDays;
-  const from = addBusinessDays(paidOn, PRINT_TIMES.makeDays + prod[0] + PRINT_TIMES.shipDays[0]);
-  const to = addBusinessDays(paidOn, PRINT_TIMES.makeDays + prod[1] + PRINT_TIMES.shipDays[1]);
+  const ship = speed === "express" ? PRINT_TIMES.expressShipDays : PRINT_TIMES.shipDays;
+  const from = addBusinessDays(paidOn, PRINT_TIMES.makeDays + prod[0] + ship[0]);
+  const to = addBusinessDays(paidOn, PRINT_TIMES.makeDays + prod[1] + ship[1]);
   const xmas = new Date(paidOn.getFullYear(), 11, 24);
   const season = paidOn.getMonth() >= 10; // November or December: Christmas this year
   return {

@@ -11,7 +11,7 @@ import type { Field } from "@/data/builderFields";
 import { SAMPLE_COMICS, firstPanelScene } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
 import { ageGroupOf, ageOf, storiesFor } from "@/data/stories";
-import PrintArrival, { usePrintArrival } from "./PrintArrival";
+import PrintArrival, { arrivalLine, usePrintArrival } from "./PrintArrival";
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, SITE, findPromo, money, priceWithCode } from "@/lib/config";
 
 /** The sample hero shown in the live preview card. Oliver is an AI-made test child, not a real customer. */
@@ -337,9 +337,9 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     {
       id: "printed",
       name: "Printed Comic",
-      blurb: `Full-color printed booklet, free US shipping. The PDF comes to your email right away; the book should arrive ${
-        arrival ? `about ${arrival.text}${arrival.afterChristmas ? " (after Christmas)" : ""}` : PROMISES.printedArrives
-      }.`,
+      blurb: `Full-color printed booklet, free US shipping or ${money(PRICES.expressShipping)} express. The PDF comes to your email right away. ${
+        arrival ? arrivalLine(arrival) : `The book should arrive ${PROMISES.printedArrives}.`
+      }`,
       soon: FLAGS.printedOnSale ? undefined : `Opens in ${PROMISES.printedShipsFrom}`,
     },
   ];
