@@ -531,6 +531,6 @@ export const OLIVER_SAMPLE: SampleComic = {
     { kind: "panels", panels: [] },
     { kind: "back" },
   ],
-  pageImages: [`${O}/cover.webp`, "", `${O}/page-3.webp`, `${O}/page-4.webp`, `${O}/the-end.webp`, `${O}/talk-about-it.webp`],
-  pageLabels: ["Cover", "From photo to hero", "Story page", "Story page", "The end", "Talk about it"],
+  pageImages: [`${O}/cover.webp`, "", `${O}/page-3.webp`, `${O}/page-4.webp`, `${O}/the-end.webp`, `${O}/hero-zone.webp`],
+  pageLabels: ["Cover", "From photo to hero", "Story page", "Story page", "The end", "Hero Zone"],
 };

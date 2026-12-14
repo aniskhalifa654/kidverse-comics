@@ -14,6 +14,10 @@ const FAQ: { q: string; a: string }[] = [
     a: `The free cover preview comes within ${PROMISES.previewHours} hours of your order. After you pay, the full comic arrives as a PDF by email within ${PROMISES.comicHours} hours.`,
   },
   {
+    q: "What is in the comic?",
+    a: "A cover, a page with your message for your child, the story with your child as the hero, and a Hero Zone at the end: questions to talk about, a puzzle for their age, their own hero card and a box to draw in.",
+  },
+  {
     q: "Can I get a printed book?",
     a: `Printed booklets (${money(PRICES.printed)}, free shipping) open in ${PROMISES.printedShipsFrom} and ship to ${PROMISES.printedShipsTo} only. The PDF comes with it.`,
   },
