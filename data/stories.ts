@@ -38,6 +38,10 @@ export type Story = {
   blurb: string;
   genders: Gender[];
   groups: AgeGroupId[];
+  /** Shown with a "Special" badge, first in its list. */
+  special?: boolean;
+  /** Words after "Name &" on the live cover (default: the villain's name). */
+  cover?: string;
 };
 
 /**
@@ -45,6 +49,15 @@ export type Story = {
  * girl/boy stories for each age group are added, so ordering never breaks.
  */
 export const STORIES: Story[] = [
+  {
+    villain: "Huffle Grump",
+    title: "Twinkle the Rainbow Unicorn",
+    blurb: "Help a little unicorn get her sparkle back and fly",
+    genders: ["girl"],
+    groups: ["3-5"],
+    special: true,
+    cover: "the Rainbow Unicorn",
+  },
   { villain: "Dr. Shadow-Bot", title: "Dr. Shadow-Bot", blurb: "A toy-stealing robot", genders: BOTH, groups: ALL_GROUPS },
   { villain: "Captain Slimezilla", title: "Captain Slimezilla", blurb: "A gooey marshmallow monster", genders: BOTH, groups: ALL_GROUPS },
   { villain: "Baron Bedtime", title: "Baron Bedtime", blurb: "A grumpy dream-snatcher", genders: BOTH, groups: ALL_GROUPS },

@@ -10,7 +10,7 @@ import { FORMS } from "@/data/builderFields";
 import type { Field } from "@/data/builderFields";
 import { SAMPLE_COMICS, firstPanelScene } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
-import { ageGroupOf, ageOf, storiesFor } from "@/data/stories";
+import { STORIES, ageGroupOf, ageOf, storiesFor } from "@/data/stories";
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, SITE, findPromo, money, priceWithCode } from "@/lib/config";
 
 /** The sample hero shown in the live preview card. Oliver is an AI-made test child, not a real customer. */
@@ -129,7 +129,14 @@ function FieldInput({ f, value, values, onChange }: { f: Field; value: string; v
                     on ? "border-black bg-yellow-300 text-black shadow-[3px_3px_0_#000]" : "border-slate-600 bg-slate-950 text-white hover:border-yellow-300"
                   }`}
                 >
-                  <span className="block text-sm font-extrabold">{st.title}</span>
+                  <span className="block text-sm font-extrabold">
+                    {st.title}
+                    {st.special && (
+                      <span className="ml-1.5 rounded bg-pink-500 px-1.5 py-0.5 align-middle text-[0.65rem] font-extrabold uppercase text-white">
+                        🦄 Special
+                      </span>
+                    )}
+                  </span>
                   <span className={`block text-xs ${on ? "text-black/75" : "text-slate-400"}`}>{st.blurb}</span>
                 </button>
               );
@@ -227,7 +234,8 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
   const live: SampleComic = useMemo(() => {
     const name = (v.name ?? "").trim();
     const lead = (edition === "dad" && v.alias?.trim()) || name || base.heroName;
-    const villain = (v.villain ?? "").replace(/^The /, "");
+    const picked = STORIES.find((s) => s.villain === v.villain);
+    const villain = picked?.cover ?? (v.villain ?? "").replace(/^The /, "");
     const alias =
       edition === "kids" ? (KID_ALIAS[v.power] ?? base.alias) : edition === "dad" ? v.alias?.trim() || base.alias : base.alias;
     return {
