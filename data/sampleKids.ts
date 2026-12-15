@@ -59,7 +59,7 @@ export const SAMPLE_KIDS: SampleKid[] = [
     tone: "Hero Card • A collectible picture of your child as a hero",
     blurb:
       "Red hair, freckles and that smile: one photo becomes Emma’s own superhero. Every comic stars a hero like this, and you can also get just the Hero Card.",
-    facts: ["Same face as the photo", "Comes as a high-quality picture (PNG)", "Great as a phone wallpaper or a print"],
+    facts: ["Same face as the photo", "Comes as a picture file (PNG)", "Great as a phone wallpaper or a print"],
     pages: [],
   },
 ];
