@@ -1,57 +1,65 @@
 /**
- * The two sample kids shown in the "Sample comics" section.
- * They are made with AI to show the process. They are NOT real customers and NOT real children.
- * Pictures live in /public/samples/<folder>/ : photo.jpg, hero.jpg, page-1.jpg ... page-4.jpg
+ * The sample kids shown in the "Sample comics" section.
+ * Their photos were made with AI to show the process. They are NOT real customers and NOT real children.
+ * Every comic picture here was made by the real KidVerse pipeline (the same one that makes customer orders).
+ * Pictures live in /public/samples/<folder>/.
+ * Never put a real customer's child here without the parent's written permission.
+ * The book's message page is left out on purpose (it holds the parent's personal note).
  */
+
+export type SamplePage = { src: string; label: string; caption: string };
 
 export type SampleKid = {
   id: string;
-  folder: string;
   name: string;
   age: number;
+  photo: string;
+  hero: string;
   heroName: string;
-  title: string;
+  /** Only for kids with a full sample book. */
+  title?: string;
   tone: string;
   blurb: string;
   facts: string[];
-  pages: string[]; // one caption per page, in order
+  /** Full book pages in order. Empty = this kid shows only the photo and the hero card. */
+  pages: SamplePage[];
 };
+
+const E = "/samples/ethan";
 
 export const SAMPLE_KIDS: SampleKid[] = [
   {
-    id: "zoe",
-    folder: "zoe",
-    name: "Zoe",
-    age: 5,
-    heroName: "Nova Star",
-    title: "Zoe and the Lost Rainbow",
-    tone: "Ages 3 to 6 • Gentle and fun",
+    id: "ethan",
+    name: "Ethan",
+    age: 12,
+    photo: `${E}/photo.webp`,
+    hero: `${E}/hero.webp`,
+    heroName: "Cyber Kid",
+    title: "Cyber Kid and the Moon Meltdown",
+    tone: "Ages 9 to 12 • Action and heart",
     blurb:
-      "All the colors vanish from Sunny Town. Zoe follows a gooey marshmallow trail and finds out the “villain” just wanted a friend.",
-    facts: ["Power: cosmic flight and a star shield", "Villain: Captain Slimezilla", "Lesson: kindness wins"],
+      "Professor Astro-Naught’s Star Engine is cracking the moon apart. Ethan has ten minutes to stop it, and in the end the villain needs saving too.",
+    facts: ["Power: flight, lightning and a Robo-Drone", "Villain: Professor Astro-Naught", "Lesson: fixing mistakes is what counts"],
     pages: [
-      "The colors drain out of the park, and Zoe’s star suit starts to glow.",
-      "Nova Star flies over Sunny Town and spots a sticky marshmallow trail.",
-      "Captain Slimezilla is holding the colors in a jar… and he is crying.",
-      "Zoe turns her star shield into a slide. They play, and the rainbow comes back.",
+      { src: `${E}/cover.webp`, label: "Cover", caption: "The cover: Cyber Kid and the Moon Meltdown, starring Ethan." },
+      { src: `${E}/page-1.webp`, label: "Page 1", caption: "Night patrol. The moon starts to crack, and Ethan flies in." },
+      { src: `${E}/page-2.webp`, label: "Page 2", caption: "Drones attack. Ethan reaches the Professor’s machine." },
+      { src: `${E}/page-3.webp`, label: "Page 3", caption: "Ethan grabs the crystal, saves the Professor, and the moon is whole again." },
+      { src: `${E}/the-end.webp`, label: "The end", caption: "The end: Ethan will return!" },
+      { src: `${E}/hero-zone.webp`, label: "Hero Zone", caption: "Hero Zone: a puzzle and activity page made for the child’s age." },
     ],
   },
   {
-    id: "jayden",
-    folder: "jayden",
-    name: "Jayden",
-    age: 9,
-    heroName: "Captain Volt",
-    title: "Jayden and the Shadow-Bot Heist",
-    tone: "Ages 7 and up • More action",
+    id: "emma",
+    name: "Emma",
+    age: 13,
+    photo: "/samples/emma/photo.webp",
+    hero: "/samples/emma/hero.webp",
+    heroName: "Emma’s Hero Card",
+    tone: "Hero Card • A collectible picture of your child as a hero",
     blurb:
-      "Dr. Shadow-Bot steals Metro City’s power core during the science fair. Jayden has lightning speed and one smart idea.",
-    facts: ["Power: lightning speed and thunder bolts", "Villain: Dr. Shadow-Bot", "Lesson: think fast, stay calm"],
-    pages: [
-      "The lights go out at the science fair. Shadow-Bot’s drones grab the power core!",
-      "Captain Volt races across the rooftops after the drones.",
-      "Showdown in the clock tower: a whole swarm of drones attacks at once.",
-      "Jayden’s magnet project pulls the drones down. The city lights up again!",
-    ],
+      "Red hair, freckles and that smile: one photo becomes Emma’s own superhero. Every comic stars a hero like this, and you can also get just the Hero Card.",
+    facts: ["Same face as the photo", "Comes as a high-quality picture (PNG)", "Great as a phone wallpaper or a print"],
+    pages: [],
   },
 ];

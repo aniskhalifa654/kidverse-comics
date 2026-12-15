@@ -2,36 +2,37 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { SAMPLE_KIDS } from "@/data/sampleKids";
+import { PRICES, money } from "@/lib/config";
 
 type Shot = { src: string; alt: string; caption: string };
 
 /**
- * "Sample comics": two AI-made sample kids, each shown as
- * photo -> hero profile card -> 4 comic pages. Tap any picture to enlarge it.
+ * "Sample comics": AI-made sample kids, each shown as
+ * photo -> hero -> real book pages (or just the Hero Card). Tap any picture to enlarge it.
  */
 export default function SampleKids({ onMakeOne }: { onMakeOne: () => void }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
   const kid = SAMPLE_KIDS[active];
-  const base = `/samples/${kid.folder}`;
 
   const shots: Shot[] = [
     {
-      src: `${base}/photo.jpg`,
+      src: kid.photo,
       alt: `AI-made sample photo of ${kid.name}, age ${kid.age} (not a real child)`,
       caption: `1. The photo: ${kid.name}, age ${kid.age} (made with AI, not a real child)`,
     },
     {
-      src: `${base}/hero.jpg`,
-      alt: `${kid.name} as ${kid.heroName}, hero profile card`,
-      caption: `2. The hero profile: ${kid.name} becomes ${kid.heroName}`,
+      src: kid.hero,
+      alt: `${kid.name} as a comic superhero`,
+      caption: `2. ${kid.name} as a superhero, drawn from that one photo`,
     },
-    ...kid.pages.map((c, i) => ({
-      src: `${base}/page-${i + 1}.jpg`,
-      alt: `${kid.title}, page ${i + 1}: ${c}`,
-      caption: `Page ${i + 1}: ${c}`,
+    ...kid.pages.map((p) => ({
+      src: p.src,
+      alt: `${kid.title ?? kid.name}, ${p.label}: ${p.caption}`,
+      caption: p.caption,
     })),
   ];
+  const hasBook = kid.pages.length > 0;
 
   const close = useCallback(() => setOpen(null), []);
   const step = useCallback(
@@ -70,8 +71,8 @@ export default function SampleKids({ onMakeOne }: { onMakeOne: () => void }) {
           </p>
           <h2 className="comic-font mt-4 text-5xl text-white sm:text-6xl">See what your child actually gets</h2>
           <p className="mx-auto mt-4 max-w-2xl rounded-lg border-2 border-dashed border-slate-600 px-4 py-2 text-sm text-slate-300">
-            These kids are made with AI to show our process. They are not real customers, and their photos are not real
-            children.
+            The photos of these kids were made with AI, so they are not real children or customers. Everything after the
+            photo was made by the same system that makes your child&apos;s comic.
           </p>
         </div>
 
@@ -104,41 +105,65 @@ export default function SampleKids({ onMakeOne }: { onMakeOne: () => void }) {
           <div>
             <span className={stepLabel}>2. Hero profile</span>
             <button type="button" className={thumb} onClick={() => setOpen(1)} aria-label={`Enlarge: ${shots[1].alt}`}>
-              <img src={shots[1].src} alt={shots[1].alt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+              <img src={shots[1].src} alt={shots[1].alt} loading="lazy" className="aspect-[4/5] w-full object-cover object-top" />
             </button>
-            <ul className="mt-3 space-y-1 text-sm text-slate-300">
-              <li>
-                <strong className="text-white">{kid.heroName}</strong>
-              </li>
-              {kid.facts.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
+            {hasBook ? (
+              <ul className="mt-3 space-y-1 text-sm text-slate-300">
+                <li>
+                  <strong className="text-white">{kid.heroName}</strong>
+                </li>
+                {kid.facts.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-slate-400">Same face, same hair, same smile.</p>
+            )}
           </div>
 
-          <div>
-            <span className={stepLabel}>3. Their comic book</span>
-            <h3 className="comic-font text-3xl text-white">{kid.title}</h3>
-            <p className="text-xs font-bold uppercase tracking-widest text-yellow-300">{kid.tone}</p>
-            <p className="mt-2 text-slate-300">{kid.blurb}</p>
-            <div className="mt-4 grid grid-cols-2 gap-4">
-              {shots.slice(2).map((s, i) => (
-                <button
-                  key={s.src}
-                  type="button"
-                  className={thumb}
-                  onClick={() => setOpen(i + 2)}
-                  aria-label={`Enlarge page ${i + 1}`}
-                >
-                  <img src={s.src} alt={s.alt} loading="lazy" className="aspect-[2/3] w-full object-cover object-[center_20%]" />
-                  <span className="absolute left-2 top-2 rounded border-2 border-black bg-white px-2 text-xs font-extrabold text-black">
-                    Page {i + 1}
-                  </span>
-                </button>
-              ))}
+          {hasBook ? (
+            <div>
+              <span className={stepLabel}>3. Their comic book</span>
+              <h3 className="comic-font text-3xl text-white">{kid.title}</h3>
+              <p className="text-xs font-bold uppercase tracking-widest text-yellow-300">{kid.tone}</p>
+              <p className="mt-2 text-slate-300">{kid.blurb}</p>
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {kid.pages.map((p, i) => (
+                  <button
+                    key={p.src}
+                    type="button"
+                    className={thumb}
+                    onClick={() => setOpen(i + 2)}
+                    aria-label={`Enlarge: ${p.label}`}
+                  >
+                    <img src={p.src} alt={shots[i + 2].alt} loading="lazy" className="aspect-[17/22] w-full bg-white object-cover" />
+                    <span className="absolute left-2 top-2 rounded border-2 border-black bg-white px-2 text-xs font-extrabold text-black">
+                      {p.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-sm text-slate-400">Real pages from the book our system made. Tap any page to see it full size.</p>
             </div>
-            <p className="mt-3 text-sm text-slate-400">Tap any page to see it full size.</p>
-          </div>
+          ) : (
+            <div>
+              <span className={stepLabel}>3. Their Hero Card</span>
+              <h3 className="comic-font text-3xl text-white">{kid.heroName}</h3>
+              <p className="text-xs font-bold uppercase tracking-widest text-yellow-300">{kid.tone}</p>
+              <p className="mt-2 text-slate-300">{kid.blurb}</p>
+              <ul className="mt-4 space-y-2 text-slate-200">
+                {kid.facts.map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <span aria-hidden className="text-yellow-300">★</span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm text-slate-400">
+                Hero Card on its own: <strong className="text-white">{money(PRICES.heroCard)}</strong>. Tap the pictures to see them full size.
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="mt-12 text-center">
