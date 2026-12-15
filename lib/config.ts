@@ -76,10 +76,10 @@ export const FLAGS = {
  * Only use a child's photo if the parent has given you written permission.
  */
 export const LIKENESS = {
-  before: "/likeness/ethan-photo.webp",
-  after: "/likeness/ethan-hero.webp",
+  before: "/likeness/emma-photo.webp",
+  after: "/likeness/emma-hero.webp",
   /** Line under the slider. Change it if you ever use a real customer's photos. */
-  note: "Sample made with an AI-generated photo (Ethan), not a real customer. The hero is from his real KidVerse book. Real photos of children are only shown with a parent's written permission.",
+  note: "Sample made with an AI-generated photo (Emma), not a real customer. The hero was drawn by the real KidVerse system. Real photos of children are only shown with a parent's written permission.",
 };
 
 /** The promises printed on the page. Only change them if you can keep them. */
