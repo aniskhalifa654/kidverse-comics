@@ -42,6 +42,8 @@ export type Story = {
   special?: boolean;
   /** Words after "Name &" on the live cover (default: the villain's name). */
   cover?: string;
+  /** Line for the live preview bubble, after "<Name> gets <power>." (default: "must stop <villain>"). */
+  teaser?: string;
 };
 
 /**
@@ -57,6 +59,7 @@ export const STORIES: Story[] = [
     groups: ["3-5"],
     special: true,
     cover: "the Rainbow Unicorn",
+    teaser: "Twinkle the unicorn lost her sparkle and can't fly to the rainbow party. Time to help a friend!",
   },
   { villain: "Dr. Shadow-Bot", title: "Dr. Shadow-Bot", blurb: "A toy-stealing robot", genders: BOTH, groups: ALL_GROUPS },
   { villain: "Captain Slimezilla", title: "Captain Slimezilla", blurb: "A gooey marshmallow monster", genders: BOTH, groups: ALL_GROUPS },

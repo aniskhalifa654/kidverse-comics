@@ -1,5 +1,5 @@
 import type { EditionId } from "@/data/sampleComics";
-import { MAX_AGE, MIN_AGE } from "@/data/stories";
+import { MAX_AGE, MIN_AGE, STORIES } from "@/data/stories";
 
 /**
  * What the builder asks for, per edition.
@@ -67,8 +67,13 @@ export const FORMS: Record<EditionId, EditionForm> = {
         ],
       },
     ],
-    teaser: (v) =>
-      `${v.name || "Your child"} gets ${v.power ? v.power.toLowerCase() : "a superpower"} and must stop ${v.villain || "a sneaky villain"}. Dinner is waiting, so there is no time to lose.`,
+    teaser: (v) => {
+      const who = v.name || "Your child";
+      const power = v.power ? v.power.toLowerCase() : "a superpower";
+      const teaser = STORIES.find((s) => s.villain === v.villain)?.teaser;
+      if (teaser) return `${who} gets ${power}. ${teaser}`;
+      return `${who} gets ${power} and must stop ${v.villain || "a sneaky villain"}. Dinner is waiting, so there is no time to lose.`;
+    },
     scriptStarters: ["Boots on. Gravity off!", "Catch your own reflection!", "Coming! Mission complete."],
   },
 
