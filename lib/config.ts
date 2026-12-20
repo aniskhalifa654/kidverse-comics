@@ -68,7 +68,7 @@ export const PAYMENT_LINKS: Record<"heroCard" | "digital" | "printed", string> =
  * The server half also needs META_CAPI_TOKEN in Cloudflare (see lib/metaCapi.ts).
  */
 export const META = {
-  pixelId: "",
+  pixelId: "1895026258182864",
 };
 
 export const FLAGS = {
