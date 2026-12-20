@@ -65,6 +65,7 @@ export default function Privacy() {
         <li>Stripe processes payments.</li>
         <li>For printed booklets, our print partner receives your name, delivery address and the finished booklet so it can be printed and posted.</li>
         <li>An email service delivers our messages to you.</li>
+        <li>Meta (the company behind Facebook and Instagram) measures which of our ads lead to orders. See &quot;Cookies and ads&quot; below.</li>
       </ul>
       <p>We do not share your data with anyone else, except if the law requires it.</p>
 
@@ -74,8 +75,24 @@ export default function Privacy() {
         <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we will reply within a few days.
       </p>
 
-      <h2>Cookies</h2>
-      <p>This site does not use advertising cookies or trackers.</p>
+      <h2>Cookies and ads</h2>
+      <p>
+        We use the Meta Pixel so we can see which of our Facebook and Instagram ads lead to orders. It sets cookies on
+        this site and tells Meta which pages you visit here. When you ask for a free preview or pay, we also send Meta a
+        scrambled (hashed) copy of your email address, your internet address (IP), your browser type and, for a
+        payment, the amount. Meta uses this to match the order to an ad.
+      </p>
+      <p>
+        We never send Meta your child&apos;s photo, name, age or story choices. The private order page that shows your
+        preview never loads the Pixel. If your browser sends a Global Privacy Control signal, we do not load the Pixel
+        or send this information. You can also control ad tracking in your Facebook and Instagram ad settings.
+      </p>
+
+      <h2>Reminder emails</h2>
+      <p>
+        If you got a free preview but have not paid, we may send up to three short reminders within the same{" "}
+        {PROMISES.photoDeleteDays} days. Each one has a link to stop them.
+      </p>
 
       <h2>Changes</h2>
       <p>If we change this page, we will update the date at the top.</p>

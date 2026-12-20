@@ -15,12 +15,15 @@
  */
 
 import { SITE } from "../../lib/config";
+import { metaOn, sendMetaEvent } from "../../lib/metaCapi";
+import type { AdInfo, MetaEnv } from "../../lib/metaCapi";
 
 interface R2BucketLike {
   put(key: string, value: ArrayBuffer | string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  get?(key: string): Promise<{ text(): Promise<string> } | null>;
 }
 
-interface Env {
+interface Env extends MetaEnv {
   PHOTOS?: R2BucketLike;
   STRIPE_WEBHOOK_SECRET?: string;
   RESEND_API_KEY?: string;
@@ -147,6 +150,35 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
   ).catch((e) => console.log("email error", String(e).slice(0, 300)));
   if (typeof ctx.waitUntil === "function") ctx.waitUntil(mail);
   else await mail;
+
+  // Meta ad tracking: the Purchase, sent from here only (the browser never sends one). The event ID is the
+  // Stripe checkout ID, so a webhook that Stripe sends twice still counts once. $0 test payments are skipped
+  // unless META_TEST_EVENT_CODE is set (testing).
+  const value = typeof s.amount_total === "number" ? s.amount_total / 100 : 0;
+  if (metaOn(env) && (value > 0 || env.META_TEST_EVENT_CODE)) {
+    const track = (async () => {
+      let ad: AdInfo | null = null;
+      if (orderId && env.PHOTOS?.get) {
+        try {
+          const obj = await env.PHOTOS.get(`meta/${orderId}.json`);
+          if (obj) ad = JSON.parse(await obj.text()) as AdInfo;
+        } catch {
+          ad = null;
+        }
+      }
+      await sendMetaEvent(env, {
+        name: "Purchase",
+        id: `purchase-${s.id || event.id || ""}`,
+        email,
+        ad,
+        value,
+        currency: s.currency || "usd",
+        url: `${SITE.url}/thanks/`,
+      });
+    })();
+    if (typeof ctx.waitUntil === "function") ctx.waitUntil(track);
+    else await track;
+  }
 
   return json({ ok: true });
 }

@@ -3,6 +3,7 @@ import "@fontsource/bangers/latin-400.css";
 import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import "./globals.css";
 import { SITE } from "@/lib/config";
+import MetaPixel from "@/components/MetaPixel";
 
 export const metadata: Metadata = {
   title: "KidVerse Comics | Your child becomes the superhero of their own comic book",
@@ -27,7 +28,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <MetaPixel />
+      </body>
     </html>
   );
 }

@@ -23,6 +23,8 @@
  */
 
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PROMISES, SITE, findPromo } from "../../lib/config";
+import { adInfoFrom, gpc, metaOn, sendMetaEvent } from "../../lib/metaCapi";
+import type { MetaEnv } from "../../lib/metaCapi";
 
 interface R2ObjectBody {
   key: string;
@@ -32,7 +34,7 @@ interface R2BucketLike {
   put(key: string, value: ArrayBuffer | string, options?: { httpMetadata?: { contentType?: string } }): Promise<R2ObjectBody>;
 }
 
-interface Env {
+interface Env extends MetaEnv {
   PHOTOS?: R2BucketLike;
   RESEND_API_KEY?: string;
   OWNER_EMAIL?: string;
@@ -300,6 +302,22 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
   const mail = sendOrderEmails(env, details).catch((e) => console.log("email error", String(e).slice(0, 300)));
   if (typeof ctx.waitUntil === "function") ctx.waitUntil(mail);
   else await mail;
+
+  // Meta ad tracking (only when switched on, see lib/metaCapi.ts). Kept in meta/<id>.json, NOT in orders/,
+  // so the PC never downloads it; the Stripe webhook reads it when this parent pays.
+  if (metaOn(env) && !gpc(request)) {
+    const ad = adInfoFrom(request);
+    const track = (async () => {
+      try {
+        await env.PHOTOS!.put(`meta/${id}.json`, JSON.stringify(ad), { httpMetadata: { contentType: "application/json" } });
+      } catch (e) {
+        console.log("meta info not saved", String(e).slice(0, 200));
+      }
+      await sendMetaEvent(env, { name: "Lead", id: `lead-${id}`, email, ad, contentName: plan, url: `${SITE.url}/` });
+    })();
+    if (typeof ctx.waitUntil === "function") ctx.waitUntil(track);
+    else await track;
+  }
 
   return json({ ok: true, id, viewKey: key });
 }

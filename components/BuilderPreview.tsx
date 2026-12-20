@@ -11,6 +11,7 @@ import type { Field } from "@/data/builderFields";
 import { SAMPLE_COMICS, firstPanelScene } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
 import { STORIES, ageGroupOf, ageOf, storiesFor } from "@/data/stories";
+import { track } from "@/lib/metaPixel";
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, SITE, findPromo, money, priceWithCode } from "@/lib/config";
 
 /** The sample hero shown in the live preview card. Oliver is an AI-made test child, not a real customer. */
@@ -300,8 +301,11 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
       const res = await fetch("/api/order", { method: "POST", body: fd });
       if (res.ok) {
         const data = (await res.json().catch(() => ({}))) as { id?: string };
-        setOrderId(typeof data.id === "string" ? data.id : "");
+        const newId = typeof data.id === "string" ? data.id : "";
+        setOrderId(newId);
         setStatus("done");
+        // Meta: the free-preview request. Same event ID as the server's copy, so it counts once.
+        if (newId) track("Lead", { content_name: plan }, `lead-${newId}`);
         return;
       }
       setStatus("idle");
@@ -588,6 +592,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                             href={payHref}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => track("InitiateCheckout", { value: chosenNow, currency: "USD", content_name: plan }, orderId ? `ic-${orderId}` : undefined)}
                             className="comic-font mt-3 inline-block rounded-xl border-2 border-black bg-yellow-300 px-5 py-2.5 text-2xl tracking-wide text-black shadow-[4px_4px_0_#000] transition hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
                           >
                             Pay for your comic →

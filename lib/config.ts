@@ -62,6 +62,15 @@ export const PAYMENT_LINKS: Record<"heroCard" | "digital" | "printed", string> =
   printed: "https://buy.stripe.com/fZubJ214v2CmbMud7C0Ny02",
 };
 
+/**
+ * Meta (Facebook/Instagram) ad tracking. Paste the Pixel ID from Meta Events Manager here (only digits).
+ * Empty = no Pixel on the site and no events sent to Meta. The Pixel ID is not secret.
+ * The server half also needs META_CAPI_TOKEN in Cloudflare (see lib/metaCapi.ts).
+ */
+export const META = {
+  pixelId: "",
+};
+
 export const FLAGS = {
   /** Flip to true in January, after you have held the test booklet. */
   printedOnSale: false,
