@@ -2,28 +2,40 @@ import { FLAGS, PHOTO_PROMISE, PRICES, PROMISES, SITE, money } from "@/lib/confi
 
 const FAQ: { q: string; a: string }[] = [
   {
+    q: "Do I pay before I see anything?",
+    a: "No. You send one photo and we email you the cover with your child as the hero, free. You pay only if you like it, on Stripe's secure page. We never see your card.",
+  },
+  {
     q: "What happens to my child's photo?",
     a: `${PHOTO_PROMISE} We use it only to make your comic, never for anything else, and never share it.`,
   },
   {
-    q: "Do I pay before I see anything?",
-    a: "No. The cover preview is free. You pay only if you like it, and you pay on a secure Stripe page. We never see your card.",
+    q: "What is inside the comic?",
+    a: "The cover with your child's name, a page with your own message (or a short \"You are our hero\" note), 3 full comic pages, The End page, and a Hero Zone puzzle page made for your child's age.",
+  },
+  {
+    q: "What ages is it for?",
+    a: "Ages 3 to 16. You pick the age on the form, and you see stories written for that age: gentle and simple for little ones, bigger adventures for older kids.",
   },
   {
     q: "How fast is it?",
-    a: `The free cover preview comes within ${PROMISES.previewHours} hours of your order. After you pay, the full comic arrives as a PDF by email within ${PROMISES.comicHours} hours.`,
-  },
-  {
-    q: "Can I get a printed book?",
-    a: `Printed booklets (${money(PRICES.printed)}, free shipping) open in ${PROMISES.printedShipsFrom} and ship to ${PROMISES.printedShipsTo} only. The PDF comes with it.`,
+    a: `The free cover preview comes by email within ${PROMISES.previewHours} hours of your order. After you pay, the full comic arrives as a PDF within ${PROMISES.comicHours} hours.`,
   },
   {
     q: "What if the face does not look right?",
-    a: "Tell us. We will try again, or refund you. Your first look is the free preview, so you will know before you pay.",
+    a: "Then don't pay. Your first look is the free preview, so you know before you spend anything. Email us and we will try again. If the finished comic is not what the preview showed, email us within 14 days and we will fix it or refund you.",
   },
   {
-    q: "Are the Dad, Teacher and Grandparent editions real?",
-    a: "They are samples for now. Only the Kids edition is on sale today. Join a waitlist from the builder and we will email you when one opens.",
+    q: "Can I print it?",
+    a: `Yes. You can print the PDF at home or at a print shop. Printed booklets from us (${money(PRICES.printed)}, free US shipping) open in ${PROMISES.printedShipsFrom}.`,
+  },
+  {
+    q: "Can I order for brothers and sisters?",
+    a: "Yes. Send one order for each child, with one photo of that child. Each child gets their own story and their own hero.",
+  },
+  {
+    q: "I didn't get the email. What now?",
+    a: `Please look in your spam or promotions folder. Still nothing after ${PROMISES.previewHours} hours? Email ${SITE.email} and we will sort it out.`,
   },
 ];
 
@@ -57,7 +69,8 @@ export default function FaqFooter() {
             {SITE.email}
           </a>
         </p>
-        <p className="mt-2">Photos are deleted within {PROMISES.photoDeleteDays} days. Made with care for brave kids.</p>
+        <p className="mt-2">Photos are deleted within {PROMISES.photoDeleteDays} days. Secure payments by Stripe.</p>
+        <p className="mt-1">For parents and guardians. Comics for kids ages 3 to 16.</p>
         {FLAGS.legalPagesReady && (
           <p className="mt-3 space-x-4">
             <a className="underline" href="/privacy/">

@@ -2,13 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import ComicArt from "@/components/ComicArt";
+import { motion } from "motion/react";
 import ComicPageView from "@/components/ComicPageView";
-import EditionTabs from "@/components/EditionTabs";
 import { FORMS } from "@/data/builderFields";
 import type { Field } from "@/data/builderFields";
-import { SAMPLE_COMICS, firstPanelScene } from "@/data/sampleComics";
+import { SAMPLE_COMICS } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
 import { STORIES, ageGroupOf, ageOf, storiesFor } from "@/data/stories";
 import { track } from "@/lib/metaPixel";
@@ -24,7 +22,6 @@ const EXAMPLE_HERO = {
 };
 
 type Plan = "heroCard" | "digital" | "printed";
-type Mode = "guided" | "write";
 type Values = Record<string, string>;
 
 const MAX_PHOTO_MB = 10;
@@ -182,21 +179,18 @@ function FieldInput({ f, value, values, onChange }: { f: Field; value: string; v
   );
 }
 
-export default function BuilderPreview({ edition, onEdition }: { edition: EditionId; onEdition: (id: EditionId) => void }) {
+export default function BuilderPreview() {
+  // Only the Kids comic is on sale. The order API also only accepts "kids".
+  const edition = "kids" as EditionId;
   const base = SAMPLE_COMICS[edition];
   const form = FORMS[edition];
 
-  const [mode, setMode] = useState<Mode>("guided");
   const [vals, setVals] = useState<Record<EditionId, Values>>(initialValues);
-  const [lines, setLines] = useState<Record<EditionId, string[]>>(() => {
-    const o = {} as Record<EditionId, string[]>;
-    (Object.keys(FORMS) as EditionId[]).forEach((id) => (o[id] = [...FORMS[id].scriptStarters]));
-    return o;
-  });
   const [plan, setPlan] = useState<Plan>("digital");
   const [promoInput, setPromoInput] = useState("");
   const [promo, setPromo] = useState<string | null>(null);
   const [promoMsg, setPromoMsg] = useState("");
+  const [promoOpen, setPromoOpen] = useState(false);
   const [email, setEmail] = useState("");
   // Optional note from the parent. The PC prints it on a page right after the cover.
   const [message, setMessage] = useState("");
@@ -341,16 +335,13 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
     return `mailto:${SITE.email}?subject=${encodeURIComponent(`${base.edition} edition waitlist`)}&body=${encodeURIComponent(body)}`;
   }, [base.edition, form.fields, v]);
 
-  const tiers: { id: Plan; name: string; blurb: string; soon?: string }[] = [
-    { id: "heroCard", name: "Hero Card", blurb: "The cover as a collectible digital card (PNG)." },
-    { id: "digital", name: "Digital Comic", blurb: `Full comic as a PDF, in your email within ${PROMISES.comicHours} hours of payment.` },
-    {
-      id: "printed",
-      name: "Printed Comic",
-      blurb: "Full-color printed booklet, free US shipping. The PDF is included.",
-      soon: FLAGS.printedOnSale ? undefined : `Opens in ${PROMISES.printedShipsFrom}`,
-    },
+  const allTiers: { id: Plan; name: string; blurb: string; soon?: string }[] = [
+    { id: "digital", name: "Full Digital Comic", blurb: `The whole comic as a PDF, in your email within ${PROMISES.comicHours} hours of paying.` },
+    { id: "heroCard", name: "Hero Card only", blurb: "Just the superhero picture of your child (PNG). No story pages." },
+    { id: "printed", name: "Printed Comic", blurb: "Full-color printed booklet, free US shipping. The PDF is included." },
   ];
+  // Printed stays off the form until it opens, so parents only see what they can really get.
+  const tiers = allTiers.filter((t) => t.id !== "printed" || FLAGS.printedOnSale);
 
   return (
     <section id="builder" className="relative scroll-mt-16 border-t-2 border-black bg-slate-900 py-20">
@@ -361,39 +352,14 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
             Build your hero
           </p>
           <h2 className="comic-font mt-4 text-5xl text-white sm:text-6xl">Make your free cover preview</h2>
-          <p className="mx-auto mt-3 max-w-xl text-slate-300">No card needed. You pay only if you love the preview.</p>
-        </div>
-
-        <div className="mx-auto mt-10 max-w-3xl">
-          <EditionTabs value={edition} onChange={onEdition} idPrefix="builder" />
-          <div role="group" aria-label="How do you want to write the story?" className="mx-auto mt-4 grid max-w-md grid-cols-2 gap-1.5 rounded-xl border-2 border-black bg-slate-950 p-1.5">
-            {(
-              [
-                ["guided", "AI-Guided", "We write it from your choices"],
-                ["write", "Self-Write", "Preview only"],
-              ] as [Mode, string, string][]
-            ).map(([m, label, sub]) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={mode === m}
-                onClick={() => setMode(m)}
-                className={`rounded-lg px-3 py-2 text-center transition ${mode === m ? "bg-pink-500 text-white shadow-[2px_2px_0_#000]" : "text-slate-300 hover:bg-slate-800"}`}
-              >
-                <span className="block text-sm font-extrabold">{label}</span>
-                <span className="block text-[0.68rem] font-semibold opacity-80">{sub}</span>
-              </button>
-            ))}
-          </div>
+          <p className="mx-auto mt-3 max-w-xl text-slate-300">No card needed. We email you the cover with your child as the hero, and you pay only if you love it.</p>
         </div>
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           {/* ------------------- form ------------------- */}
           <form onSubmit={submit} noValidate className="rounded-2xl border-[3px] border-black bg-slate-800/90 p-5 shadow-[8px_8px_0_#000] sm:p-7">
-            <AnimatePresence mode="wait" initial={false}>
-              {mode === "guided" ? (
-                <motion.div key={`g-${edition}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
-                  <h3 className="comic-font text-3xl tracking-wide text-yellow-300">1. Tell us about the hero</h3>
+            <div>
+                  <h3 className="comic-font text-3xl tracking-wide text-yellow-300">1. Tell us about your hero</h3>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     {form.fields.map((f, i) => (
                       <div key={f.key} className={f.kind === "text" && i === 0 ? "sm:col-span-2" : f.key === "villain" || f.key === "power" ? "sm:col-span-2" : ""}>
@@ -443,56 +409,12 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                       </div>
                     </div>
                   </div>
-                </motion.div>
-              ) : (
-                <motion.div key={`w-${edition}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
-                  <h3 className="comic-font text-3xl tracking-wide text-yellow-300">Write the speech bubbles</h3>
-                  <p className="mt-2 rounded-lg border border-amber-400/60 bg-amber-400/10 px-3 py-2 text-sm text-amber-100">
-                    <strong>Preview only.</strong> Self-Write is coming later. Today we write the story for you from your choices, so
-                    switch back to AI-Guided to order.
-                  </p>
-                  <div className="relative mt-4 aspect-[400/330] w-full overflow-hidden rounded-xl border-[3px] border-black">
-                    <ComicArt
-                      scene={firstPanelScene(base)}
-                      palette={base.palette}
-                      skin={base.skin}
-                      variant={base.variant}
-                      style={base.artStyle}
-                      alt={`A panel from the ${base.edition} sample comic`}
-                      className="absolute inset-0 h-full w-full"
-                    />
-                    {[
-                      { x: 4, y: 5, w: 58 },
-                      { x: 40, y: 38, w: 56 },
-                      { x: 4, y: 70, w: 58 },
-                    ].map((pos, i) => (
-                      <div key={i} className="absolute" style={{ left: `${pos.x}%`, top: `${pos.y}%`, width: `${pos.w}%` }}>
-                        <label className="sr-only" htmlFor={`bubble-${i}`}>
-                          Speech bubble {i + 1}
-                        </label>
-                        <textarea
-                          id={`bubble-${i}`}
-                          rows={2}
-                          maxLength={70}
-                          value={lines[edition][i]}
-                          onChange={(e) =>
-                            setLines((p) => ({ ...p, [edition]: p[edition].map((t, j) => (j === i ? e.target.value : t)) }))
-                          }
-                          className="w-full resize-none rounded-2xl border-[2.5px] border-black bg-white px-3 py-2 text-[0.92rem] font-bold leading-snug text-black shadow-[3px_3px_0_#000] focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300"
-                          style={{ fontSize: base.bubbleScale > 1 ? "1.1rem" : undefined }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <p className="mt-2 text-xs text-slate-400">Tip: short lines read best. Up to 70 characters per bubble.</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            </div>
 
             {/* ---- format + price ---- */}
-            <h3 className="comic-font mt-8 text-3xl tracking-wide text-yellow-300">2. Pick your format</h3>
+            <h3 className="comic-font mt-8 text-3xl tracking-wide text-yellow-300">2. What would you like?</h3>
             <p className="mt-1 text-sm text-slate-400">
-              {base.available ? "You choose again after you see the preview. Nothing is charged now." : "Planned prices. This edition is not on sale yet."}
+              {base.available ? "Nothing is charged now. You can still change your mind after you see the preview." : "Planned prices. This edition is not on sale yet."}
             </p>
             <div role="radiogroup" aria-label="Format" className="mt-4 grid gap-3">
               {tiers.map((t) => {
@@ -533,8 +455,12 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                 );
               })}
             </div>
-            <p className="mt-2 text-xs text-slate-500">Hardcover collector edition: coming later.</p>
-
+            
+            {!promoOpen && !promo ? (
+              <button type="button" onClick={() => setPromoOpen(true)} className="mt-3 text-sm font-bold text-slate-400 underline underline-offset-2 hover:text-white">
+                Have a promo code?
+              </button>
+            ) : (
             <div className="mt-4 flex flex-wrap items-end gap-2">
               <div className="min-w-[10rem] flex-1">
                 <label htmlFor="promo" className="mb-1.5 block text-sm font-bold text-slate-200">
@@ -563,6 +489,7 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
                 Apply
               </button>
             </div>
+            )}
             {promoMsg && (
               <p className={`mt-2 text-sm ${promo ? "text-emerald-300" : "text-rose-300"}`} role="status">
                 {promoMsg}
@@ -681,12 +608,23 @@ export default function BuilderPreview({ edition, onEdition }: { edition: Editio
 
                   <button
                     type="submit"
-                    disabled={status === "sending" || mode === "write"}
+                    disabled={status === "sending"}
                     className="comic-font mt-6 w-full rounded-xl border-2 border-black bg-yellow-300 px-6 py-4 text-3xl tracking-wide text-black shadow-[5px_5px_0_#000] transition hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {status === "sending" ? "Sending..." : "Send my photo. Free preview!"}
+                    {status === "sending" ? "Sending your photo..." : "Get my free preview"}
                   </button>
-                  {mode === "write" && <p className="mt-2 text-center text-xs text-amber-200">Switch to AI-Guided to send your order. Self-Write is a preview.</p>}
+                  <ol className="mt-5 grid gap-2 rounded-xl border-2 border-slate-600 bg-slate-950 p-4 text-sm text-slate-300">
+                    <li className="font-extrabold uppercase tracking-widest text-slate-400 text-xs">What happens next</li>
+                    <li>
+                      <strong className="text-white">1.</strong> We email you the cover with your child as the hero, within {PROMISES.previewHours} hours.
+                    </li>
+                    <li>
+                      <strong className="text-white">2.</strong> Love it? Tap the button in that email to pay on Stripe&apos;s secure page.
+                    </li>
+                    <li>
+                      <strong className="text-white">3.</strong> Your full comic arrives by email within {PROMISES.comicHours} hours. Not happy with the cover? Just don&apos;t pay, or email us and we will try again.
+                    </li>
+                  </ol>
                 </>
               )
             ) : (
