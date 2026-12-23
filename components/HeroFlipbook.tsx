@@ -39,20 +39,20 @@ export default function HeroFlipbook({ onPreview }: { onPreview: () => void }) {
             of their own comic.
           </h1>
           {/* the proof right away: one photo becomes the hero */}
-          <div className="mt-6 flex items-center justify-center gap-3 lg:max-w-md lg:justify-start" aria-label="One photo becomes a comic hero (AI-made sample child Oliver)">
-            <figure className="w-[38%] max-w-[170px] -rotate-3 lg:max-w-[140px] rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
+          <div className="mt-6 flex items-center justify-center gap-3 lg:hidden" aria-label="One photo becomes a comic hero (AI-made sample child Oliver)">
+            <figure className="w-[38%] max-w-[170px] -rotate-3 rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/samples/oliver/photo.webp" alt="Photo of Oliver, an AI-made sample child" className="aspect-[4/5] w-full rounded object-cover" />
               <figcaption className="mt-1 text-center text-[0.65rem] font-extrabold uppercase text-black">The photo</figcaption>
             </figure>
             <span aria-hidden className="comic-font text-4xl text-yellow-300">→</span>
-            <figure className="w-[38%] max-w-[170px] rotate-3 lg:max-w-[140px] rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
+            <figure className="w-[38%] max-w-[170px] rotate-3 rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/preview/oliver-hero.webp" alt="Oliver drawn as a comic superhero" className="aspect-[4/5] w-full rounded object-cover object-top" />
               <figcaption className="mt-1 text-center text-[0.65rem] font-extrabold uppercase text-black">The hero</figcaption>
             </figure>
           </div>
-          <p className="mt-2 text-center text-[0.68rem] text-slate-500 lg:text-left">Oliver is an AI-made sample child, not a real customer.</p>
+          <p className="mt-2 text-center text-[0.68rem] text-slate-500 lg:hidden">Oliver is an AI-made sample child, not a real customer.</p>
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
             Send <strong className="text-white">one photo</strong>. We draw your child as the superhero of a 7-page comic, with
@@ -102,6 +102,21 @@ export default function HeroFlipbook({ onPreview }: { onPreview: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 70, damping: 16, delay: 0.1 }}
         >
+          <div className="mb-4 hidden items-center justify-center gap-3 lg:flex" aria-label="Ethan's photo became the hero of this comic">
+            <figure className="w-24 -rotate-3 rounded-md border-2 border-black bg-white p-1 shadow-[3px_3px_0_#000]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/samples/ethan/photo.webp" alt="Photo of Ethan, an AI-made sample child" className="aspect-[4/5] w-full rounded-sm object-cover" />
+              <figcaption className="mt-0.5 text-center text-[0.6rem] font-extrabold uppercase text-black">One photo</figcaption>
+            </figure>
+            <span aria-hidden className="comic-font text-3xl text-yellow-300">→</span>
+            <figure className="w-24 rotate-3 rounded-md border-2 border-black bg-white p-1 shadow-[3px_3px_0_#000]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/samples/ethan/hero.webp" alt="Ethan drawn as a comic superhero" className="aspect-[4/5] w-full rounded-sm object-cover object-top" />
+              <figcaption className="mt-0.5 text-center text-[0.6rem] font-extrabold uppercase text-black">The hero</figcaption>
+            </figure>
+            <span aria-hidden className="comic-font text-3xl text-yellow-300">→</span>
+            <p className="comic-font w-28 text-xl leading-tight text-white">This whole comic ↓</p>
+          </div>
           <p className="text-center text-xs font-extrabold uppercase tracking-widest text-yellow-300">Flip a real sample comic: every page</p>
           <div className="mt-4">
             <Flipbook3D comic={ETHAN_SAMPLE} />
