@@ -72,6 +72,33 @@ export default function HowItWorksComics() {
           ))}
         </ol>
         <p className="mt-4 text-center text-xs text-slate-500">Pictures from Oliver&apos;s sample book. Oliver is an AI-made sample child, not a real customer.</p>
+
+        <div className="mx-auto mt-12 grid max-w-4xl items-center gap-8 md:grid-cols-[minmax(0,300px)_1fr]">
+          <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl border-[3px] border-black bg-black shadow-[6px_6px_0_#000]">
+            <video
+              className="aspect-[9/16] w-full"
+              controls
+              playsInline
+              preload="none"
+              poster="/video/how-to-order-poster.jpg"
+              aria-label="30-second video: how to order a KidVerse comic"
+            >
+              <source src="/video/how-to-order.mp4" type="video/mp4" />
+              <track kind="captions" src="/video/how-to-order.vtt" srcLang="en" label="English" default />
+            </video>
+          </div>
+          <div className="text-center md:text-left">
+            <p className="inline-block -rotate-1 rounded-md border-2 border-black bg-yellow-300 px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-black shadow-[3px_3px_0_#000]">
+              Watch: how to order
+            </p>
+            <h3 className="comic-font mt-3 text-3xl text-white sm:text-4xl">See the whole order in 30 seconds</h3>
+            <p className="mt-2 text-slate-300">
+              The real order form on this site, step by step: name, age and story, one photo, your free cover by email, then the
+              full comic if you love it.
+            </p>
+            <p className="mt-2 text-xs text-slate-500">The kids in the video are AI-made samples, not real customers.</p>
+          </div>
+        </div>
       </div>
     </section>
   );
