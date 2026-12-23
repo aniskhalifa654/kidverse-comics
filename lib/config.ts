@@ -107,7 +107,7 @@ export const PROMISES = {
  * everything after 3 days anyway.
  */
 export const PHOTO_PROMISE =
-  "Your child's photo never goes to ChatGPT, Gemini or any big AI company. We draw every hero with our own AI on our own computer. The photo is deleted as soon as your comic is done, and always within 3 days.";
+  "Your child's photo is never sent to ChatGPT, Gemini or any outside AI company. We draw every hero privately, with our own AI software. The photo is deleted as soon as your comic is done, and always within 3 days.";
 
 export function money(n: number): string {
   return `$${n.toFixed(2)}`;

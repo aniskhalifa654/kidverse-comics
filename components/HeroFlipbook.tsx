@@ -38,10 +38,25 @@ export default function HeroFlipbook({ onPreview }: { onPreview: () => void }) {
             <span className="inline-block -rotate-2 bg-yellow-300 px-2 text-black shadow-[5px_5px_0_#000]">superhero</span>{" "}
             of their own comic.
           </h1>
+          {/* phones: show the proof right away, before any more words */}
+          <div className="mt-6 flex items-center justify-center gap-3 lg:hidden" aria-label="One photo becomes a comic hero (AI-made sample child Oliver)">
+            <figure className="w-[38%] -rotate-3 rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/samples/oliver/photo.webp" alt="Photo of Oliver, an AI-made sample child" className="aspect-[4/5] w-full rounded object-cover" />
+              <figcaption className="mt-1 text-center text-[0.65rem] font-extrabold uppercase text-black">The photo</figcaption>
+            </figure>
+            <span aria-hidden className="comic-font text-4xl text-yellow-300">→</span>
+            <figure className="w-[38%] rotate-3 rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/preview/oliver-hero.webp" alt="Oliver drawn as a comic superhero" className="aspect-[4/5] w-full rounded object-cover object-top" />
+              <figcaption className="mt-1 text-center text-[0.65rem] font-extrabold uppercase text-black">The hero</figcaption>
+            </figure>
+          </div>
+          <p className="mt-2 text-center text-[0.68rem] text-slate-500 lg:hidden">Oliver is an AI-made sample child, not a real customer.</p>
+
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
-            Send <strong className="text-white">one photo</strong>. We draw your child as a superhero with their own face and
-            name, in a story written for their age. You see the cover <strong className="text-white">free</strong> before you
-            pay anything.
+            Send <strong className="text-white">one photo</strong>. We draw your child as the superhero of a 7-page comic, with
+            their own face and name. See the cover <strong className="text-white">free</strong>, and pay only if you love it.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">

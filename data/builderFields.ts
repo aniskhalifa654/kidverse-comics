@@ -29,6 +29,14 @@ export type EditionForm = {
 
 const opt = (value: string, label?: string) => ({ value, label: label ?? value });
 
+/** Readable words for the kids superpowers, for the live preview line. */
+const FORMS_KIDS_POWER_LABELS: Record<string, string> = {
+  "Lightning Speed & Thunder Bolt": "Lightning speed and thunder bolts",
+  "Cosmic Flight & Star Shield": "Cosmic flight and a star shield",
+  "Tech Armor & Gadget Drone": "Smart tech armor and a robo-drone",
+  "Elemental Fire & Ice Control": "Fire and ice powers",
+};
+
 export const FORMS: Record<EditionId, EditionForm> = {
   kids: {
     nameLabel: "Child's first name",
@@ -69,7 +77,8 @@ export const FORMS: Record<EditionId, EditionForm> = {
     ],
     teaser: (v) => {
       const who = v.name || "Your child";
-      const power = v.power ? v.power.toLowerCase() : "a superpower";
+      const powerField = FORMS_KIDS_POWER_LABELS[v.power];
+      const power = powerField ? powerField.charAt(0).toLowerCase() + powerField.slice(1) : "a superpower";
       const teaser = STORIES.find((s) => s.villain === v.villain)?.teaser;
       if (teaser) return `${who} gets ${power}. ${teaser}`;
       return `${who} gets ${power} and must stop ${v.villain || "a sneaky villain"}. Dinner is waiting, so there is no time to lose.`;

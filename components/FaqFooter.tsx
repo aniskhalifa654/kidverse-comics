@@ -11,7 +11,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What is inside the comic?",
-    a: "The cover with your child's name, a page with your own message (or a short \"You are our hero\" note), 3 full comic pages, The End page, and a Hero Zone puzzle page made for your child's age.",
+    a: "It is a 7-page comic: the cover with your child's name, a page with your own message (or a short \"You are our hero\" note), 3 full comic pages, The End page, and a Hero Zone puzzle page made for your child's age.",
   },
   {
     q: "What ages is it for?",
@@ -27,7 +27,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Can I print it?",
-    a: `Yes. You can print the PDF at home or at a print shop. Printed booklets from us (${money(PRICES.printed)}, free US shipping) open in ${PROMISES.printedShipsFrom}.`,
+    a: `Yes. The PDF is letter size (8.5 x 11 inches), so you can print it at home or at a print shop. Printed booklets from us (${money(PRICES.printed)}, free US shipping) open in ${PROMISES.printedShipsFrom}.`,
   },
   {
     q: "Can I order for brothers and sisters?",

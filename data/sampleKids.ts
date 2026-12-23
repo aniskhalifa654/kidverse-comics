@@ -27,7 +27,27 @@ export type SampleKid = {
 
 const E = "/samples/ethan";
 
+const O = "/samples/oliver";
+
 export const SAMPLE_KIDS: SampleKid[] = [
+  {
+    id: "oliver",
+    name: "Oliver",
+    age: 5,
+    photo: `${O}/photo.webp`,
+    hero: "/preview/oliver-hero.webp",
+    heroName: "Nova Star",
+    title: "Nova Star and the Stolen Dreams",
+    tone: "Ages 3 to 5 • Gentle, simple and funny",
+    blurb: "A short, gentle adventure for little ones, with Oliver as the hero from the cover to the last page.",
+    facts: ["Hero name: Nova Star", "Story written for ages 3 to 5", "Short words, big pictures"],
+    pages: [
+      { src: `${O}/cover.webp`, label: "Cover", caption: "The cover: Nova Star and the Stolen Dreams, starring Oliver." },
+      { src: `${O}/page-3.webp`, label: "Story", caption: "A story page from Oliver's book." },
+      { src: `${O}/page-4.webp`, label: "Story", caption: "Another story page from Oliver's book." },
+      { src: `${O}/the-end.webp`, label: "The end", caption: "The end page, starring Oliver." },
+    ],
+  },
   {
     id: "ethan",
     name: "Ethan",

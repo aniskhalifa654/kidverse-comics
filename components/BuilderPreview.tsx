@@ -110,7 +110,7 @@ function FieldInput({ f, value, values, onChange }: { f: Field; value: string; v
         </span>
         {list.length === 0 ? (
           <p className="rounded-lg border-2 border-dashed border-slate-600 bg-slate-950 px-3 py-3 text-sm text-slate-400">
-            Pick girl or boy and the age first. Then you see the stories made for that age.
+            Choose girl or boy and the age above, and the stories made for that age show up here.
           </p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">
@@ -191,6 +191,8 @@ export default function BuilderPreview() {
   const [promo, setPromo] = useState<string | null>(null);
   const [promoMsg, setPromoMsg] = useState("");
   const [promoOpen, setPromoOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [msgOpen, setMsgOpen] = useState(false);
   const [email, setEmail] = useState("");
   // Optional note from the parent. The PC prints it on a page right after the cover.
   const [message, setMessage] = useState("");
@@ -361,13 +363,36 @@ export default function BuilderPreview() {
             <div>
                   <h3 className="comic-font text-3xl tracking-wide text-yellow-300">1. Tell us about your hero</h3>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                    {form.fields.map((f, i) => (
-                      <div key={f.key} className={f.kind === "text" && i === 0 ? "sm:col-span-2" : f.key === "villain" || f.key === "power" ? "sm:col-span-2" : ""}>
-                        <FieldInput f={f} value={v[f.key] ?? ""} values={v} onChange={(val) => setVal(f.key, val)} />
-                      </div>
-                    ))}
+                    {form.fields
+                      .filter((f) => f.key !== "genre" && f.key !== "power")
+                      .map((f, i) => (
+                        <div key={f.key} className={(f.kind === "text" && i === 0) || f.key === "villain" ? "sm:col-span-2" : ""}>
+                          <FieldInput f={f} value={v[f.key] ?? ""} values={v} onChange={(val) => setVal(f.key, val)} />
+                        </div>
+                      ))}
                   </div>
 
+                  {!moreOpen ? (
+                    <button type="button" onClick={() => setMoreOpen(true)} className="mt-4 text-sm font-bold text-yellow-300 underline underline-offset-2 hover:text-white">
+                      + Pick the superpower and the world (optional, we choose for you)
+                    </button>
+                  ) : (
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      {form.fields
+                        .filter((f) => f.key === "genre" || f.key === "power")
+                        .map((f) => (
+                          <div key={f.key}>
+                            <FieldInput f={f} value={v[f.key] ?? ""} values={v} onChange={(val) => setVal(f.key, val)} />
+                          </div>
+                        ))}
+                    </div>
+                  )}
+
+                  {!msgOpen && !message ? (
+                    <button type="button" onClick={() => setMsgOpen(true)} className="mt-3 block text-sm font-bold text-pink-300 underline underline-offset-2 hover:text-white">
+                      + Add your own message for the page after the cover (optional)
+                    </button>
+                  ) : (
                   <div className="mt-6 rounded-xl border-2 border-dashed border-pink-400/70 bg-pink-500/10 p-4">
                     <p className="text-sm font-extrabold text-pink-200">
                       💌 A message for your child <span className="font-normal text-slate-400">(optional)</span>
@@ -409,92 +434,8 @@ export default function BuilderPreview() {
                       </div>
                     </div>
                   </div>
+                  )}
             </div>
-
-            {/* ---- format + price ---- */}
-            <h3 className="comic-font mt-8 text-3xl tracking-wide text-yellow-300">2. What would you like?</h3>
-            <p className="mt-1 text-sm text-slate-400">
-              {base.available ? "Nothing is charged now. You can still change your mind after you see the preview." : "Planned prices. This edition is not on sale yet."}
-            </p>
-            <div role="radiogroup" aria-label="Format" className="mt-4 grid gap-3">
-              {tiers.map((t) => {
-                const disabled = Boolean(t.soon);
-                const active = plan === t.id;
-                const now = price(t.id, promo);
-                const full = t.id === "heroCard" ? PRICES.heroCard : PRICES[t.id];
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active && !disabled}
-                    aria-disabled={disabled}
-                    onClick={() => !disabled && setPlan(t.id)}
-                    className={`flex items-center justify-between gap-4 rounded-xl border-[2.5px] px-4 py-3 text-left transition ${
-                      disabled
-                        ? "cursor-not-allowed border-slate-700 bg-slate-900/60 opacity-70"
-                        : active
-                          ? "border-black bg-yellow-300 text-black shadow-[4px_4px_0_#000]"
-                          : "border-slate-600 bg-slate-900 text-white hover:border-yellow-300"
-                    }`}
-                  >
-                    <span>
-                      <span className="block text-base font-extrabold">
-                        {t.name}
-                        {t.soon && <span className="ml-2 rounded bg-pink-500 px-1.5 py-0.5 align-middle text-[0.65rem] font-extrabold uppercase text-white">{t.soon}</span>}
-                      </span>
-                      <span className={`mt-0.5 block text-[0.82rem] leading-snug ${active && !disabled ? "text-black/75" : "text-slate-400"}`}>{t.blurb}</span>
-                    </span>
-                    <span className="flex-none text-right">
-                      {now < full && (
-                        <span className={`block text-xs line-through ${active && !disabled ? "text-black/60" : "text-slate-500"}`}>{money(full)}</span>
-                      )}
-                      <span className="comic-font block text-3xl leading-none">{money(now)}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            
-            {!promoOpen && !promo ? (
-              <button type="button" onClick={() => setPromoOpen(true)} className="mt-3 text-sm font-bold text-slate-400 underline underline-offset-2 hover:text-white">
-                Have a promo code?
-              </button>
-            ) : (
-            <div className="mt-4 flex flex-wrap items-end gap-2">
-              <div className="min-w-[10rem] flex-1">
-                <label htmlFor="promo" className="mb-1.5 block text-sm font-bold text-slate-200">
-                  Promo code <span className="font-normal text-slate-500">(optional)</span>
-                </label>
-                <input
-                  id="promo"
-                  value={promoInput}
-                  onChange={(e) => setPromoInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      applyPromo();
-                    }
-                  }}
-                  className={`${inputCls} uppercase`}
-                  placeholder="Enter code"
-                  autoComplete="off"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={applyPromo}
-                className="rounded-lg border-2 border-black bg-white px-4 py-2.5 text-sm font-extrabold text-black shadow-[3px_3px_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-              >
-                Apply
-              </button>
-            </div>
-            )}
-            {promoMsg && (
-              <p className={`mt-2 text-sm ${promo ? "text-emerald-300" : "text-rose-300"}`} role="status">
-                {promoMsg}
-              </p>
-            )}
 
             {/* ---- send ---- */}
             {base.available ? (
@@ -529,7 +470,7 @@ export default function BuilderPreview() {
                 </div>
               ) : (
                 <>
-                  <h3 className="comic-font mt-8 text-3xl tracking-wide text-yellow-300">3. Where should we send the preview?</h3>
+                  <h3 className="comic-font mt-8 text-3xl tracking-wide text-yellow-300">2. Your photo and email</h3>
                   <div className="mt-4 grid gap-4">
                     <div>
                       <label htmlFor="email" className="mb-1.5 block text-sm font-bold text-slate-200">
@@ -613,10 +554,50 @@ export default function BuilderPreview() {
                   >
                     {status === "sending" ? "Sending your photo..." : "Get my free preview"}
                   </button>
+            {!promoOpen && !promo ? (
+              <button type="button" onClick={() => setPromoOpen(true)} className="mt-3 block w-full text-center text-sm font-bold text-slate-400 underline underline-offset-2 hover:text-white">
+                Have a promo code?
+              </button>
+            ) : (
+            <div className="mt-4 flex flex-wrap items-end gap-2">
+              <div className="min-w-[10rem] flex-1">
+                <label htmlFor="promo" className="mb-1.5 block text-sm font-bold text-slate-200">
+                  Promo code <span className="font-normal text-slate-500">(optional)</span>
+                </label>
+                <input
+                  id="promo"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      applyPromo();
+                    }
+                  }}
+                  className={`${inputCls} uppercase`}
+                  placeholder="Enter code"
+                  autoComplete="off"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={applyPromo}
+                className="rounded-lg border-2 border-black bg-white px-4 py-2.5 text-sm font-extrabold text-black shadow-[3px_3px_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+              >
+                Apply
+              </button>
+            </div>
+            )}
+            {promoMsg && (
+              <p className={`mt-2 text-sm ${promo ? "text-emerald-300" : "text-rose-300"}`} role="status">
+                {promoMsg}
+              </p>
+            )}
+
                   <ol className="mt-5 grid gap-2 rounded-xl border-2 border-slate-600 bg-slate-950 p-4 text-sm text-slate-300">
                     <li className="font-extrabold uppercase tracking-widest text-slate-400 text-xs">What happens next</li>
                     <li>
-                      <strong className="text-white">1.</strong> We email you the cover with your child as the hero, within {PROMISES.previewHours} hours.
+                      <strong className="text-white">1.</strong> We email you right away to say we got the photo. Then we email you the cover with your child as the hero, within {PROMISES.previewHours} hours.
                     </li>
                     <li>
                       <strong className="text-white">2.</strong> Love it? Tap the button in that email to pay on Stripe&apos;s secure page.
@@ -642,7 +623,7 @@ export default function BuilderPreview() {
           </form>
 
           {/* ------------------- live preview ------------------- */}
-          <aside className="lg:sticky lg:top-24" aria-label="Live preview">
+          <aside className="hidden lg:sticky lg:top-24 lg:block" aria-label="Live preview">
             <p className="mb-3 text-center text-xs font-extrabold uppercase tracking-widest text-slate-400">Live preview</p>
             <div className="relative mx-auto w-full max-w-[300px]">
               <motion.div

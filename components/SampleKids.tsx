@@ -69,14 +69,14 @@ export default function SampleKids({ onMakeOne }: { onMakeOne: () => void }) {
           <p className="inline-block -rotate-1 rounded-md border-2 border-black bg-pink-500 px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-white shadow-[3px_3px_0_#000]">
             Sample comics
           </p>
-          <h2 className="comic-font mt-4 text-5xl text-white sm:text-6xl">See what your child actually gets</h2>
+          <h2 className="comic-font mt-4 text-4xl text-white sm:text-6xl">See what your child actually gets</h2>
           <p className="mx-auto mt-4 max-w-2xl rounded-lg border-2 border-dashed border-slate-600 px-4 py-2 text-sm text-slate-300">
             The photos of these kids were made with AI, so they are not real children or customers. Everything after the
             photo was made by the same system that makes your child&apos;s comic.
           </p>
         </div>
 
-        <div role="tablist" aria-label="Sample kids" className="mt-8 flex justify-center gap-3">
+        <div role="tablist" aria-label="Sample kids" className="mt-8 flex flex-wrap justify-center gap-3">
           {SAMPLE_KIDS.map((k, i) => (
             <button
               key={k.id}
@@ -137,7 +137,7 @@ export default function SampleKids({ onMakeOne }: { onMakeOne: () => void }) {
                     aria-label={`Enlarge: ${p.label}`}
                   >
                     <img src={p.src} alt={shots[i + 2].alt} loading="lazy" className="aspect-[17/22] w-full bg-white object-cover" />
-                    <span className="absolute left-2 top-2 rounded border-2 border-black bg-white px-2 text-xs font-extrabold text-black">
+                    <span className="absolute bottom-2 left-2 rounded border-2 border-black bg-white px-2 text-xs font-extrabold text-black">
                       {p.label}
                     </span>
                   </button>
