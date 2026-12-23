@@ -93,7 +93,7 @@ export default function SampleKids({ onMakeOne }: { onMakeOne: () => void }) {
           ))}
         </div>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1fr_2fr]">
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-8 lg:grid-cols-[1fr_1fr_2fr]">
           <div>
             <span className={stepLabel}>1. The photo</span>
             <button type="button" className={thumb} onClick={() => setOpen(0)} aria-label={`Enlarge: ${shots[0].alt}`}>
@@ -122,7 +122,7 @@ export default function SampleKids({ onMakeOne }: { onMakeOne: () => void }) {
           </div>
 
           {hasBook ? (
-            <div>
+            <div className="col-span-2 lg:col-span-1">
               <span className={stepLabel}>3. Their comic book</span>
               <h3 className="comic-font text-3xl text-white">{kid.title}</h3>
               <p className="text-xs font-bold uppercase tracking-widest text-yellow-300">{kid.tone}</p>
@@ -146,7 +146,7 @@ export default function SampleKids({ onMakeOne }: { onMakeOne: () => void }) {
               <p className="mt-3 text-sm text-slate-400">Real pages from the book our system made. Tap any page to see it full size.</p>
             </div>
           ) : (
-            <div>
+            <div className="col-span-2 lg:col-span-1">
               <span className={stepLabel}>3. Their Hero Card</span>
               <h3 className="comic-font text-3xl text-white">{kid.heroName}</h3>
               <p className="text-xs font-bold uppercase tracking-widest text-yellow-300">{kid.tone}</p>
@@ -170,6 +170,7 @@ export default function SampleKids({ onMakeOne }: { onMakeOne: () => void }) {
           <button
             type="button"
             onClick={onMakeOne}
+            data-main-cta
             className="comic-font rounded-xl border-2 border-black bg-yellow-300 px-6 py-3.5 text-2xl tracking-wide text-black shadow-[5px_5px_0_#000] transition hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
           >
             Make one starring your child →

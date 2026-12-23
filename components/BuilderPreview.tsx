@@ -13,6 +13,14 @@ import { track } from "@/lib/metaPixel";
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, SITE, findPromo, money, priceWithCode } from "@/lib/config";
 
 /** The sample hero shown in the live preview card. Oliver is an AI-made test child, not a real customer. */
+const EXAMPLE_GIRL = {
+  name: "Emma",
+  hero: "/samples/emma/hero.webp",
+  heroAlt: "Example hero made from one photo of Emma, an AI-made sample child",
+  photo: "/samples/emma/photo.webp",
+  photoAlt: "The AI-made sample photo of Emma the hero was made from",
+};
+
 const EXAMPLE_HERO = {
   name: "Oliver",
   hero: "/preview/oliver-hero.webp",
@@ -228,6 +236,7 @@ export default function BuilderPreview() {
   }, [file]);
 
   /* the live cover uses what the visitor typed */
+  const example = v.hero === "Girl" ? EXAMPLE_GIRL : EXAMPLE_HERO;
   const live: SampleComic = useMemo(() => {
     const name = (v.name ?? "").trim();
     const lead = (edition === "dad" && v.alias?.trim()) || name || base.heroName;
@@ -242,9 +251,9 @@ export default function BuilderPreview() {
       heroAge: edition === "grandparent" ? v.age?.trim() || undefined : edition === "dad" ? "Dad" : undefined,
       alias,
       title: villain ? `${lead} & ${villain}` : base.title,
-      coverArt: edition === "kids" ? { src: EXAMPLE_HERO.hero, alt: EXAMPLE_HERO.heroAlt } : undefined,
+      coverArt: edition === "kids" ? { src: example.hero, alt: example.heroAlt } : undefined,
     };
-  }, [base, edition, v]);
+  }, [base, edition, v, example]);
 
   const price = (plan_: Plan, code: string | null) => (plan_ === "heroCard" ? PRICES.heroCard : priceWithCode(PRICES[plan_], code));
   const chosenNow = price(plan, promo);
@@ -473,14 +482,18 @@ export default function BuilderPreview() {
                   <h3 className="comic-font mt-8 text-3xl tracking-wide text-yellow-300">2. Your photo and email</h3>
                   <div className="mt-4 grid gap-4">
                     <div>
-                      <label htmlFor="email" className="mb-1.5 block text-sm font-bold text-slate-200">
-                        Parent&apos;s email
-                      </label>
-                      <input id="email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} placeholder="you@example.com" />
-                    </div>
-
-                    <div>
                       <span className="mb-1.5 block text-sm font-bold text-slate-200">One clear photo of the child</span>
+                      <div className="mb-3 rounded-xl border-2 border-black bg-yellow-300 p-4 text-black shadow-[4px_4px_0_#000]">
+                        <p className="comic-font text-xl tracking-wide">Better photo = better hero</p>
+                        <ul className="mt-2 grid gap-1.5 text-sm font-semibold">
+                          {PHOTO_TIPS.map(([icon, tip]) => (
+                            <li key={tip} className="flex gap-2">
+                              <span aria-hidden className="flex-none">{icon}</span>
+                              <span>{tip}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                       <label
                         htmlFor="photo"
                         className="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-dashed border-slate-500 bg-slate-950 p-4 transition hover:border-yellow-300 focus-within:border-yellow-300"
@@ -512,17 +525,13 @@ export default function BuilderPreview() {
                           <p className="mt-1 text-sm font-semibold">{PHOTO_PROMISE}</p>
                         </div>
                       </div>
-                      <div className="mt-3 rounded-xl border-2 border-black bg-yellow-300 p-4 text-black shadow-[4px_4px_0_#000]">
-                        <p className="comic-font text-xl tracking-wide">Better photo = better hero</p>
-                        <ul className="mt-2 grid gap-1.5 text-sm font-semibold">
-                          {PHOTO_TIPS.map(([icon, tip]) => (
-                            <li key={tip} className="flex gap-2">
-                              <span aria-hidden className="flex-none">{icon}</span>
-                              <span>{tip}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="email" className="mb-1.5 block text-sm font-bold text-slate-200">
+                        Parent&apos;s email
+                      </label>
+                      <input id="email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} placeholder="you@example.com" />
                     </div>
 
                     {/* spam trap: people never see this, robots fill it */}
@@ -554,9 +563,21 @@ export default function BuilderPreview() {
                   >
                     {status === "sending" ? "Sending your photo..." : "Get my free preview"}
                   </button>
+                  <ol className="mt-5 grid gap-2 rounded-xl border-2 border-slate-600 bg-slate-950 p-4 text-sm text-slate-300">
+                    <li className="font-extrabold uppercase tracking-widest text-slate-400 text-xs">What happens next</li>
+                    <li>
+                      <strong className="text-white">1.</strong> We email you right away to say we got the photo. Then we email you the cover with your child as the hero, within {PROMISES.previewHours} hours.
+                    </li>
+                    <li>
+                      <strong className="text-white">2.</strong> Love it? Tap the button in that email to pay on Stripe&apos;s secure page.
+                    </li>
+                    <li>
+                      <strong className="text-white">3.</strong> Your full comic arrives by email within {PROMISES.comicHours} hours. Not happy with the cover? Just don&apos;t pay, or email us and we will try again.
+                    </li>
+                  </ol>
             {!promoOpen && !promo ? (
               <button type="button" onClick={() => setPromoOpen(true)} className="mt-3 block w-full text-center text-sm font-bold text-slate-400 underline underline-offset-2 hover:text-white">
-                Have a promo code?
+                Have a promo code? Add it here, or on the payment page.
               </button>
             ) : (
             <div className="mt-4 flex flex-wrap items-end gap-2">
@@ -594,18 +615,6 @@ export default function BuilderPreview() {
               </p>
             )}
 
-                  <ol className="mt-5 grid gap-2 rounded-xl border-2 border-slate-600 bg-slate-950 p-4 text-sm text-slate-300">
-                    <li className="font-extrabold uppercase tracking-widest text-slate-400 text-xs">What happens next</li>
-                    <li>
-                      <strong className="text-white">1.</strong> We email you right away to say we got the photo. Then we email you the cover with your child as the hero, within {PROMISES.previewHours} hours.
-                    </li>
-                    <li>
-                      <strong className="text-white">2.</strong> Love it? Tap the button in that email to pay on Stripe&apos;s secure page.
-                    </li>
-                    <li>
-                      <strong className="text-white">3.</strong> Your full comic arrives by email within {PROMISES.comicHours} hours. Not happy with the cover? Just don&apos;t pay, or email us and we will try again.
-                    </li>
-                  </ol>
                 </>
               )
             ) : (
@@ -643,7 +652,7 @@ export default function BuilderPreview() {
                   </span>
                   <figure className="absolute -right-4 top-[34%] z-10 w-[26%] rotate-[6deg] rounded-md border-2 border-black bg-white p-1 shadow-[3px_3px_0_#000]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={EXAMPLE_HERO.photo} alt={EXAMPLE_HERO.photoAlt} className="aspect-square w-full rounded-sm object-cover" />
+                    <img src={example.photo} alt={example.photoAlt} className="aspect-square w-full rounded-sm object-cover" />
                     <figcaption className="mt-0.5 text-center text-[0.6rem] font-extrabold uppercase leading-none text-black">Photo</figcaption>
                   </figure>
                 </>
@@ -651,7 +660,7 @@ export default function BuilderPreview() {
             </div>
             {live.coverArt && (
               <p className="mx-auto mt-4 max-w-[320px] text-center text-xs leading-snug text-slate-400">
-                Example made from one photo of {EXAMPLE_HERO.name}, an AI-made sample child. Your own child&apos;s hero comes free by email.
+                Example face from {example.name}, an AI-made sample child, so you can see the layout. Your own child&apos;s cover comes free by email.
               </p>
             )}
 

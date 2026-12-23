@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Flipbook3D from "@/components/Flipbook3D";
-import { OLIVER_SAMPLE } from "@/data/sampleComics";
+import { ETHAN_SAMPLE } from "@/data/sampleComics";
 import { PRICES, PROMISES, money } from "@/lib/config";
 
 /**
@@ -38,21 +38,21 @@ export default function HeroFlipbook({ onPreview }: { onPreview: () => void }) {
             <span className="inline-block -rotate-2 bg-yellow-300 px-2 text-black shadow-[5px_5px_0_#000]">superhero</span>{" "}
             of their own comic.
           </h1>
-          {/* phones: show the proof right away, before any more words */}
-          <div className="mt-6 flex items-center justify-center gap-3 lg:hidden" aria-label="One photo becomes a comic hero (AI-made sample child Oliver)">
-            <figure className="w-[38%] -rotate-3 rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
+          {/* the proof right away: one photo becomes the hero */}
+          <div className="mt-6 flex items-center justify-center gap-3 lg:max-w-md lg:justify-start" aria-label="One photo becomes a comic hero (AI-made sample child Oliver)">
+            <figure className="w-[38%] max-w-[170px] -rotate-3 lg:max-w-[140px] rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/samples/oliver/photo.webp" alt="Photo of Oliver, an AI-made sample child" className="aspect-[4/5] w-full rounded object-cover" />
               <figcaption className="mt-1 text-center text-[0.65rem] font-extrabold uppercase text-black">The photo</figcaption>
             </figure>
             <span aria-hidden className="comic-font text-4xl text-yellow-300">→</span>
-            <figure className="w-[38%] rotate-3 rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
+            <figure className="w-[38%] max-w-[170px] rotate-3 lg:max-w-[140px] rounded-lg border-2 border-black bg-white p-1 shadow-[4px_4px_0_#000]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/preview/oliver-hero.webp" alt="Oliver drawn as a comic superhero" className="aspect-[4/5] w-full rounded object-cover object-top" />
               <figcaption className="mt-1 text-center text-[0.65rem] font-extrabold uppercase text-black">The hero</figcaption>
             </figure>
           </div>
-          <p className="mt-2 text-center text-[0.68rem] text-slate-500 lg:hidden">Oliver is an AI-made sample child, not a real customer.</p>
+          <p className="mt-2 text-center text-[0.68rem] text-slate-500 lg:text-left">Oliver is an AI-made sample child, not a real customer.</p>
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
             Send <strong className="text-white">one photo</strong>. We draw your child as the superhero of a 7-page comic, with
@@ -63,6 +63,7 @@ export default function HeroFlipbook({ onPreview }: { onPreview: () => void }) {
             <button
               type="button"
               onClick={onPreview}
+              data-main-cta
               className="comic-font rounded-xl border-2 border-black bg-yellow-300 px-7 py-4 text-2xl tracking-wide text-black shadow-[5px_5px_0_#000] transition hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
             >
               Get my free cover preview
@@ -101,13 +102,13 @@ export default function HeroFlipbook({ onPreview }: { onPreview: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 70, damping: 16, delay: 0.1 }}
         >
-          <p className="text-center text-xs font-extrabold uppercase tracking-widest text-yellow-300">Flip a real sample book</p>
+          <p className="text-center text-xs font-extrabold uppercase tracking-widest text-yellow-300">Flip a real sample comic: every page</p>
           <div className="mt-4">
-            <Flipbook3D comic={OLIVER_SAMPLE} />
+            <Flipbook3D comic={ETHAN_SAMPLE} />
           </div>
           <p className="mx-auto mt-4 max-w-md text-center text-xs leading-relaxed text-slate-400">
-            Real pages made from one photo of Oliver, an AI-made sample child (not a real customer). In your comic the hero has
-            your child&apos;s face and name.
+            The real pages of Ethan&apos;s comic, in order, made from one photo. Ethan is an AI-made sample child, not a real
+            customer. The message page is left out because a real one holds a family&apos;s private note.
           </p>
         </motion.div>
       </div>

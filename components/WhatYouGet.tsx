@@ -8,7 +8,7 @@ import { PRICES, PROMISES, money } from "@/lib/config";
 const INSIDE = [
   "A cover with your child's name and their hero",
   "A page with your own message to them",
-  "3 full comic pages, with a story written for their age",
+  "3 full comic pages (12 panels), with a story written for their age",
   "The End page, starring your child",
   "A Hero Zone puzzle page made for their age",
 ];
@@ -65,6 +65,7 @@ export default function WhatYouGet({ onStart }: { onStart: () => void }) {
           <button
             type="button"
             onClick={onStart}
+            data-main-cta
             className="comic-font rounded-xl border-2 border-black bg-pink-500 px-7 py-3.5 text-2xl tracking-wide text-white shadow-[5px_5px_0_#000] transition hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
           >
             Start with the free preview

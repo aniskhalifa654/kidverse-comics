@@ -28,7 +28,7 @@ export default function StickyCta({ onStart }: { onStart: () => void }) {
       },
       { threshold: 0 },
     );
-    [builder, faq].forEach((el) => el && o2.observe(el));
+    [builder, faq, ...Array.from(document.querySelectorAll("[data-main-cta]"))].forEach((el) => el && o2.observe(el));
     obs.push(o2);
     return () => obs.forEach((o) => o.disconnect());
   }, []);

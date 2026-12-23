@@ -534,3 +534,32 @@ export const OLIVER_SAMPLE: SampleComic = {
   pageImages: [`${O}/cover.webp`, "", `${O}/page-3.webp`, `${O}/page-4.webp`, `${O}/the-end.webp`, `${O}/talk-about-it.webp`],
   pageLabels: ["Cover", "From photo to hero", "Story page", "Story page", "The end", "Talk about it"],
 };
+
+/* ------------------------------------------------------------------ */
+/* Ethan: a real 7-page comic made by the KidVerse PC from one photo.   */
+/* Ethan is an AI-made sample child, not a real customer.               */
+/* Shown in the big sample book at the top of the home page, in the    */
+/* real order of the PDF. Only the message page (PDF page 2) is left    */
+/* out, because a real one holds a family's private note.               */
+/* ------------------------------------------------------------------ */
+
+const ET = "/samples/ethan";
+
+export const ETHAN_SAMPLE: SampleComic = {
+  ...kids,
+  id: "kids",
+  title: "Cyber Kid and the Moon Meltdown",
+  heroName: "Ethan",
+  heroAge: "12",
+  dedication: "Made for Ethan's family by KidVerse Comics",
+  pages: [
+    { kind: "cover" },
+    { kind: "panels", panels: [] },
+    { kind: "panels", panels: [] },
+    { kind: "panels", panels: [] },
+    { kind: "back" },
+    { kind: "back" },
+  ],
+  pageImages: [`${ET}/cover.webp`, `${ET}/page-1.webp`, `${ET}/page-2.webp`, `${ET}/page-3.webp`, `${ET}/the-end.webp`, `${ET}/hero-zone.webp`],
+  pageLabels: ["Cover", "Story page 1", "Story page 2", "Story page 3", "The End", "Hero Zone puzzle page"],
+};

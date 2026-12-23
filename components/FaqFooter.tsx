@@ -11,7 +11,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What is inside the comic?",
-    a: "It is a 7-page comic: the cover with your child's name, a page with your own message (or a short \"You are our hero\" note), 3 full comic pages, The End page, and a Hero Zone puzzle page made for your child's age.",
+    a: "It is a 7-page comic: the cover with your child's name, a page with your own message (or a short \"You are our hero\" note), 3 full comic pages with 12 panels, The End page, and a Hero Zone puzzle page made for your child's age.",
   },
   {
     q: "What ages is it for?",
