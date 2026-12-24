@@ -54,7 +54,13 @@ export default function ReviewForm() {
         return;
       }
       setState("error");
-      setMsg(res.status === 400 ? "Please check the boxes above and try again." : "Something went wrong. Please try again in a moment.");
+      setMsg(
+        res.status === 400
+          ? "Please check the boxes above and try again."
+          : res.status === 503
+            ? "Sorry, reviews can't be sent from this page right now. Please email your review to hello@kidversecomics.com."
+            : "Something went wrong. Please try again in a moment.",
+      );
     } catch {
       setState("error");
       setMsg("We could not reach the server. Please try again.");
