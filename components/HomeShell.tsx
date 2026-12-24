@@ -5,6 +5,7 @@ import BuilderPreview from "@/components/BuilderPreview";
 import FaqFooter from "@/components/FaqFooter";
 import HeroFlipbook from "@/components/HeroFlipbook";
 import HowItWorksComics from "@/components/HowItWorksComics";
+import Reviews from "@/components/Reviews";
 import SampleKids from "@/components/SampleKids";
 import StickyCta from "@/components/StickyCta";
 import WhatYouGet from "@/components/WhatYouGet";
@@ -56,6 +57,7 @@ export default function HomeShell() {
         <HowItWorksComics />
         <SampleKids onMakeOne={goBuilder} />
         <WhatYouGet onStart={goBuilder} />
+        <Reviews onStart={goBuilder} />
         <BuilderPreview />
       </main>
       <FaqFooter />

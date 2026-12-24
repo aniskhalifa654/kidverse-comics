@@ -79,6 +79,9 @@ export default function FaqFooter() {
             <a className="underline" href="/terms/">
               Terms
             </a>
+            <a className="underline" href="/review/">
+              Leave a review
+            </a>
           </p>
         )}
       </footer>
