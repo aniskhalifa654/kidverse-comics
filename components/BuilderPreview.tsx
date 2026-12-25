@@ -10,6 +10,7 @@ import { SAMPLE_COMICS } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
 import { STORIES, ageGroupOf, ageOf, storiesFor } from "@/data/stories";
 import { track } from "@/lib/metaPixel";
+import { MAX_PHOTO_MB, PhotoPrepError, photoAccept, preparePhoto } from "@/lib/photoPrep";
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, SITE, findPromo, money, priceWithCode } from "@/lib/config";
 
 /** The sample hero shown in the live preview card. Oliver is an AI-made test child, not a real customer. */
@@ -32,7 +33,6 @@ const EXAMPLE_HERO = {
 type Plan = "heroCard" | "digital" | "printed";
 type Values = Record<string, string>;
 
-const MAX_PHOTO_MB = 10;
 
 /** Short tips under the photo upload. A good photo is the biggest thing that makes the hero look like the child. */
 const PHOTO_TIPS: [string, string][] = [
@@ -207,6 +207,9 @@ export default function BuilderPreview() {
   const [messageFrom, setMessageFrom] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [thumb, setThumb] = useState<string | null>(null);
+  // iPhone HEIC / DNG and very big photos are turned into a JPG on the phone before upload
+  const [prepping, setPrepping] = useState(false);
+  const [photoAcceptList, setPhotoAcceptList] = useState("image/*");
   const [consent, setConsent] = useState(false);
   const [trap, setTrap] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
@@ -224,6 +227,26 @@ export default function BuilderPreview() {
       }
       return { ...p, [edition]: next };
     });
+
+  useEffect(() => setPhotoAcceptList(photoAccept()), []);
+
+  async function pickPhoto(picked: File | null) {
+    setError("");
+    if (!picked) return setFile(null);
+    setFile(null);
+    setPrepping(true);
+    try {
+      setFile(await preparePhoto(picked));
+    } catch (err) {
+      setError(
+        err instanceof PhotoPrepError
+          ? `We could not open this photo. Please take a screenshot of the photo and upload the screenshot instead. On iPhone you can also set Settings > Camera > Formats to Most Compatible. Or email the photo to ${SITE.email}.`
+          : `Something went wrong with this photo. Please try another one, or email it to ${SITE.email}.`,
+      );
+    } finally {
+      setPrepping(false);
+    }
+  }
 
   useEffect(() => {
     if (!file) {
@@ -285,8 +308,9 @@ export default function BuilderPreview() {
       if (!storiesFor(v.hero, v.age).some((s) => s.villain === v.villain)) return setError("Please pick a story.");
     }
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Please type a correct email. We send the preview there.");
+    if (prepping) return setError("Your photo is still getting ready. Please wait a few seconds and tap again.");
     if (!file) return setError("Please add one clear photo.");
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return setError("The photo must be a JPG, PNG or WEBP picture.");
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return setError("We could not read this photo. Please take a screenshot of it and upload the screenshot.");
     if (file.size > MAX_PHOTO_MB * 1024 * 1024) return setError(`That photo is bigger than ${MAX_PHOTO_MB} MB. Please pick a smaller one.`);
     if (!consent) return setError("Please tick the box to say you are the parent or guardian.");
 
@@ -507,15 +531,18 @@ export default function BuilderPreview() {
                           </span>
                         )}
                         <span className="text-sm text-slate-300">
-                          <span className="block font-bold text-white">{file ? file.name : "Tap to choose a photo"}</span>
-                          <span className="block text-slate-400">Face visible, good light, only one child. JPG, PNG or WEBP, up to {MAX_PHOTO_MB} MB.</span>
+                          <span className="block font-bold text-white">{prepping ? "Getting your photo ready..." : file ? file.name : "Tap to choose a photo"}</span>
+                          <span className="block text-slate-400">Face visible, good light, only one child. Any phone photo works, iPhone photos too.</span>
                         </span>
                         <input
                           id="photo"
                           type="file"
-                          accept="image/jpeg,image/png,image/webp"
+                          accept={photoAcceptList}
                           className="sr-only"
-                          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                          onChange={(e) => {
+                            void pickPhoto(e.target.files?.[0] ?? null);
+                            e.target.value = ""; // lets the same photo be picked again after an error
+                          }}
                         />
                       </label>
                       <div className="mt-3 flex gap-3 rounded-xl border-2 border-black bg-emerald-300 p-4 text-black shadow-[4px_4px_0_#000]">
@@ -558,7 +585,7 @@ export default function BuilderPreview() {
 
                   <button
                     type="submit"
-                    disabled={status === "sending"}
+                    disabled={status === "sending" || prepping}
                     className="comic-font mt-6 w-full rounded-xl border-2 border-black bg-yellow-300 px-6 py-4 text-3xl tracking-wide text-black shadow-[5px_5px_0_#000] transition hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#000] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {status === "sending" ? "Sending your photo..." : "Get my free preview"}
