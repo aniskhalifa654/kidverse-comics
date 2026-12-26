@@ -1,6 +1,7 @@
 import { FLAGS, PHOTO_PROMISE, PRICES, PROMISES, SITE, money } from "@/lib/config";
+import { GIFT_PAGES } from "@/lib/seo";
 
-const FAQ: { q: string; a: string }[] = [
+export const FAQ: { q: string; a: string }[] = [
   {
     q: "Do I pay before I see anything?",
     a: "No. You send one photo and we email you the cover with your child as the hero, free. You pay only if you like it, on Stripe's secure page. We never see your card.",
@@ -71,6 +72,13 @@ export default function FaqFooter() {
         </p>
         <p className="mt-2">Photos are deleted within {PROMISES.photoDeleteDays} days. Secure payments by Stripe.</p>
         <p className="mt-1">For parents and guardians. Comics for kids ages 3 to 16.</p>
+        <nav aria-label="Gift ideas" className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
+          {GIFT_PAGES.map((p) => (
+            <a key={p.path} className="underline" href={p.path}>
+              {p.label}
+            </a>
+          ))}
+        </nav>
         {FLAGS.legalPagesReady && (
           <p className="mt-3 space-x-4">
             <a className="underline" href="/privacy/">

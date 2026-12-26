@@ -31,12 +31,12 @@ export default function HeroFlipbook({ onPreview }: { onPreview: () => void }) {
           transition={{ type: "spring", stiffness: 80, damping: 16 }}
         >
           <p className="inline-block -rotate-1 rounded-md border-2 border-black bg-pink-500 px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-white shadow-[3px_3px_0_#000]">
-            A personalized comic book, ages 3 to 16
+            Personalized superhero comic book for kids, ages 3 to 16
           </p>
           <h1 className="comic-font mt-5 text-[2.9rem] leading-[0.98] text-white sm:text-6xl lg:text-7xl">
             Your child is the{" "}
             <span className="inline-block -rotate-2 bg-yellow-300 px-2 text-black shadow-[5px_5px_0_#000]">superhero</span>{" "}
-            of their own comic.
+            of their own comic book.
           </h1>
           {/* the proof right away: one photo becomes the hero */}
           <div className="mt-6 flex items-center justify-center gap-3 lg:hidden" aria-label="One photo becomes a comic hero (AI-made sample child Oliver)">

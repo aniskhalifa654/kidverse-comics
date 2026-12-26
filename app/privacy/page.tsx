@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { PHOTO_PROMISE, PROMISES, SITE } from "@/lib/config";
 
-export const metadata: Metadata = { title: "Privacy | KidVerse Comics" };
+export const metadata: Metadata = { title: "Privacy | KidVerse Comics", alternates: { canonical: "/privacy/" } };
 
 export default function Privacy() {
   return (

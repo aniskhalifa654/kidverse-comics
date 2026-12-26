@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { PRICES, PROMISES, SITE, money } from "@/lib/config";
 
-export const metadata: Metadata = { title: "Terms | KidVerse Comics" };
+export const metadata: Metadata = { title: "Terms | KidVerse Comics", alternates: { canonical: "/terms/" } };
 
 export default function Terms() {
   return (

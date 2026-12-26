@@ -2,42 +2,34 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource/bangers/latin-400.css";
 import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import "./globals.css";
-import { PRICES, SITE } from "@/lib/config";
+import { SITE } from "@/lib/config";
+import { GOOGLE_SITE_VERIFICATION, ORGANIZATION_LD, jsonLd } from "@/lib/seo";
 import MetaPixel from "@/components/MetaPixel";
 
+const TITLE = "Personalized Superhero Comic Book for Kids | KidVerse Comics";
+const DESCRIPTION =
+  "Turn your child into the superhero of their own comic book. Send one photo, get a free cover preview, and pay only if you love it. A personalized gift for birthdays, ages 3 to 16.";
+
 export const metadata: Metadata = {
-  title: "KidVerse Comics | Your child becomes the superhero of their own comic book",
-  description:
-    "Send one photo and get a free cover preview. Your child's face, their name, their own superhero story written for their age (3 to 16). Pay only if you love it.",
+  title: TITLE,
+  description: DESCRIPTION,
   metadataBase: new URL(SITE.url),
+  ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
   openGraph: {
-    title: "KidVerse Comics",
-    description: "Your child becomes the superhero of their own comic book. Free cover preview.",
+    title: TITLE,
+    description: DESCRIPTION,
     url: SITE.url,
     siteName: SITE.name,
     type: "website",
+    locale: "en_US",
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "KidVerse Comics: your child is the superhero of their own comic" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "KidVerse Comics",
-    description: "Your child becomes the superhero of their own comic book. Free cover preview.",
+    title: TITLE,
+    description: DESCRIPTION,
     images: ["/og.jpg"],
   },
-};
-
-/** Facts for search engines. Prices only, no ratings or review counts. */
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "Product",
-  name: "Personalized superhero comic book",
-  brand: { "@type": "Brand", name: SITE.name },
-  description: "A comic book starring your child as the superhero, made from one photo. Free cover preview before you pay.",
-  image: `${SITE.url}/og.jpg`,
-  offers: [
-    { "@type": "Offer", name: "Full Digital Comic (PDF)", price: PRICES.digital.toFixed(2), priceCurrency: "USD", availability: "https://schema.org/InStock", url: SITE.url },
-    { "@type": "Offer", name: "Hero Card (PNG)", price: PRICES.heroCard.toFixed(2), priceCurrency: "USD", availability: "https://schema.org/InStock", url: SITE.url },
-  ],
 };
 
 export const viewport: Viewport = {
@@ -50,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ORGANIZATION_LD) }} />
         {children}
         <MetaPixel />
       </body>
