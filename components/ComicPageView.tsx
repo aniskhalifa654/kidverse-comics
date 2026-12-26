@@ -293,13 +293,26 @@ function Back({ comic }: { comic: SampleComic }) {
   );
 }
 
+/** Sample pages that also have a smaller 720px copy (name-720.webp), so phones download about half as much. */
+const SMALL_COPIES = new Set(
+  ["cover", "page-1", "page-2", "page-3", "the-end", "hero-zone"].map((n) => `/samples/ethan/${n}.webp`),
+);
+
 export default function ComicPageView({ comic, page, index }: { comic: SampleComic; page: ComicPage; index: number }) {
   const img = comic.pageImages?.[index];
   return (
     <div className="relative h-full w-full select-none overflow-hidden bg-white" style={{ containerType: "inline-size" }}>
       {img ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={img} alt={`${comic.title}, ${pageLabel(comic, index)}`} className="h-full w-full object-cover" draggable={false} />
+        <img
+          src={img}
+          srcSet={SMALL_COPIES.has(img) ? `${img.replace(/\.webp$/, "-720.webp")} 720w, ${img} 1100w` : undefined}
+          sizes={SMALL_COPIES.has(img) ? "(max-width: 640px) 92vw, 575px" : undefined}
+          decoding="async"
+          alt={`${comic.title}, ${pageLabel(comic, index)}`}
+          className="h-full w-full object-cover"
+          draggable={false}
+        />
       ) : page.kind === "cover" ? (
         <Cover comic={comic} />
       ) : page.kind === "back" ? (

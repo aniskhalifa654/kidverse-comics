@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/bangers/latin-400.css";
-import "@fontsource-variable/plus-jakarta-sans/wght.css";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SITE } from "@/lib/config";
 import { GOOGLE_SITE_VERIFICATION, ORGANIZATION_LD, WEBSITE_LD, jsonLd } from "@/lib/seo";
 import MetaPixel from "@/components/MetaPixel";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+
+// Fonts are served from this site and preloaded, with a size-matched fallback, so the page does not jump when they load.
+const bangers = localFont({ src: "./fonts/bangers-latin-400-normal.woff2", weight: "400", display: "swap", variable: "--font-bangers" });
+const jakarta = localFont({
+  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
+  weight: "200 800",
+  display: "swap",
+  variable: "--font-jakarta",
+});
 
 const TITLE = "Personalized Superhero Comic Book for Kids | KidVerse Comics";
 const DESCRIPTION =
@@ -41,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${bangers.variable} ${jakarta.variable}`}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ORGANIZATION_LD, WEBSITE_LD) }} />
         {children}
