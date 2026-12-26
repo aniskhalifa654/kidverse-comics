@@ -29,6 +29,15 @@ export const ORGANIZATION_LD = {
   logo: `${SITE.url}/og.jpg`,
 };
 
+/** Tells Google the site's name, so search results show "KidVerse Comics" as the site name. */
+export const WEBSITE_LD = {
+  "@type": "WebSite",
+  "@id": `${SITE.url}/#website`,
+  name: SITE.name,
+  url: `${SITE.url}/`,
+  publisher: { "@id": `${SITE.url}/#organization` },
+};
+
 export const PRODUCT_LD = {
   "@type": "Product",
   "@id": `${SITE.url}/#product`,

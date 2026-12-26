@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
-import { PHOTO_PROMISE, PROMISES, SITE } from "@/lib/config";
+import { GA4, PHOTO_PROMISE, PROMISES, SITE } from "@/lib/config";
+
+const GA_ON = /^G-[A-Z0-9]{4,20}$/.test(GA4.measurementId);
 
 export const metadata: Metadata = { title: "Privacy | KidVerse Comics", alternates: { canonical: "/privacy/" } };
 
@@ -66,6 +68,7 @@ export default function Privacy() {
         <li>For printed booklets, our print partner receives your name, delivery address and the finished booklet so it can be printed and posted.</li>
         <li>An email service delivers our messages to you.</li>
         <li>Meta (the company behind Facebook and Instagram) measures which of our ads lead to orders. See &quot;Cookies and ads&quot; below.</li>
+        {GA_ON && <li>Google Analytics counts visits and orders so we can see how people find us. See &quot;Cookies and ads&quot; below.</li>}
       </ul>
       <p>We do not share your data with anyone else, except if the law requires it.</p>
 
@@ -87,6 +90,23 @@ export default function Privacy() {
         preview never loads the Pixel. If your browser sends a Global Privacy Control signal, we do not load the Pixel
         or send this information. You can also control ad tracking in your Facebook and Instagram ad settings.
       </p>
+
+      {GA_ON && (
+        <>
+          <p>
+            We also use Google Analytics, a free tool from Google, to count visits, see which pages people read and where
+            they came from (for example a search or an Instagram post), and count free preview requests and payments. It
+            sets cookies on this site with a random ID for your browser. We switch off Google&apos;s ad features for it, and
+            we do not send Google the part of page addresses that can hold order details.
+          </p>
+          <p>
+            We never send Google your child&apos;s photo, name, age or story choices, or your email address. For a payment
+            we send only the amount, which product it was and a random payment ID. The private order page never loads
+            Google Analytics. If your browser sends a Global Privacy Control signal, we do not load it or send it anything.
+            You can also block it with Google&apos;s free opt-out browser add-on.
+          </p>
+        </>
+      )}
 
       <h2>Reminder emails</h2>
       <p>

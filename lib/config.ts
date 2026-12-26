@@ -71,6 +71,17 @@ export const META = {
   pixelId: "1895026258182864",
 };
 
+/**
+ * Google Analytics 4 (free). Paste the Measurement ID from Google Analytics here (it starts with G-).
+ * Empty = no Google Analytics on the site and nothing sent to Google.
+ * Purchases are sent from the server (functions/api/stripe-webhook.ts) and also need GA4_API_SECRET in Cloudflare
+ * (see lib/gaServer.ts). The Measurement ID is not secret.
+ * Never sent to Google: the child's photo, name, age, story choices, the parent's email or the order page's key.
+ */
+export const GA4 = {
+  measurementId: "",
+};
+
 export const FLAGS = {
   /** Flip to true in January, after you have held the test booklet. */
   printedOnSale: false,

@@ -17,13 +17,15 @@
 import { SITE } from "../../lib/config";
 import { metaOn, sendMetaEvent } from "../../lib/metaCapi";
 import type { AdInfo, MetaEnv } from "../../lib/metaCapi";
+import { gaServerOn, sendGaPurchase } from "../../lib/gaServer";
+import type { GaEnv, GaInfo } from "../../lib/gaServer";
 
 interface R2BucketLike {
   put(key: string, value: ArrayBuffer | string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
   get?(key: string): Promise<{ text(): Promise<string> } | null>;
 }
 
-interface Env extends MetaEnv {
+interface Env extends MetaEnv, GaEnv {
   PHOTOS?: R2BucketLike;
   STRIPE_WEBHOOK_SECRET?: string;
   RESEND_API_KEY?: string;
@@ -178,6 +180,25 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
     })();
     if (typeof ctx.waitUntil === "function") ctx.waitUntil(track);
     else await track;
+  }
+
+  // Google Analytics: the purchase, sent from here only. The Stripe checkout ID is the transaction ID, so Google
+  // counts a webhook that Stripe sends twice only once. $0 test payments are skipped.
+  if (gaServerOn(env) && value > 0) {
+    const ga = (async () => {
+      let info: GaInfo | null = null;
+      if (orderId && env.PHOTOS?.get) {
+        try {
+          const obj = await env.PHOTOS.get(`ga/${orderId}.json`);
+          if (obj) info = JSON.parse(await obj.text()) as GaInfo;
+        } catch {
+          info = null;
+        }
+      }
+      await sendGaPurchase(env, { transactionId: s.id || event.id || "", value, currency: s.currency || "usd", info });
+    })();
+    if (typeof ctx.waitUntil === "function") ctx.waitUntil(ga);
+    else await ga;
   }
 
   return json({ ok: true });

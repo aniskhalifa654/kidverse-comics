@@ -25,6 +25,8 @@
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PROMISES, SITE, findPromo } from "../../lib/config";
 import { adInfoFrom, gpc, metaOn, sendMetaEvent } from "../../lib/metaCapi";
 import type { MetaEnv } from "../../lib/metaCapi";
+import { gaInfoFrom, gaServerOn } from "../../lib/gaServer";
+import type { GaEnv } from "../../lib/gaServer";
 
 interface R2ObjectBody {
   key: string;
@@ -34,7 +36,7 @@ interface R2BucketLike {
   put(key: string, value: ArrayBuffer | string, options?: { httpMetadata?: { contentType?: string } }): Promise<R2ObjectBody>;
 }
 
-interface Env extends MetaEnv {
+interface Env extends MetaEnv, GaEnv {
   PHOTOS?: R2BucketLike;
   RESEND_API_KEY?: string;
   OWNER_EMAIL?: string;
@@ -317,6 +319,17 @@ export async function onRequestPost(ctx: Ctx): Promise<Response> {
     })();
     if (typeof ctx.waitUntil === "function") ctx.waitUntil(track);
     else await track;
+  }
+
+  // Google Analytics: keep this visitor's random Analytics IDs (never personal details) as ga/<id>.json, outside
+  // orders/ so the PC never downloads it. The Stripe webhook reads it when this parent pays (lib/gaServer.ts).
+  if (gaServerOn(env)) {
+    const info = gaInfoFrom(form, gpc(request));
+    const save = env.PHOTOS!.put(`ga/${id}.json`, JSON.stringify(info), { httpMetadata: { contentType: "application/json" } }).catch((e) =>
+      console.log("ga info not saved", String(e).slice(0, 200)),
+    );
+    if (typeof ctx.waitUntil === "function") ctx.waitUntil(save);
+    else await save;
   }
 
   return json({ ok: true, id, viewKey: key });

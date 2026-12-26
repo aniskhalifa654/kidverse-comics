@@ -10,6 +10,7 @@ import { SAMPLE_COMICS } from "@/data/sampleComics";
 import type { EditionId, SampleComic } from "@/data/sampleComics";
 import { STORIES, ageGroupOf, ageOf, storiesFor } from "@/data/stories";
 import { track } from "@/lib/metaPixel";
+import { gaEvent, gaIds } from "@/lib/ga";
 import { MAX_PHOTO_MB, PhotoPrepError, photoAccept, preparePhoto } from "@/lib/photoPrep";
 import { FLAGS, PAYMENT_LINKS, PHOTO_PROMISE, PRICES, PROMISES, SITE, findPromo, money, priceWithCode } from "@/lib/config";
 
@@ -326,6 +327,11 @@ export default function BuilderPreview() {
     fd.set("website", trap); // hidden spam trap, must stay empty
 
     setStatus("sending");
+    // Google Analytics visitor/visit IDs (random numbers, not personal), so a later payment can be linked to
+    // where this visitor came from. Empty when Analytics is off or blocked.
+    const ga = await gaIds();
+    if (ga.cid) fd.set("ga_cid", ga.cid);
+    if (ga.sid) fd.set("ga_sid", ga.sid);
     try {
       const res = await fetch("/api/order", { method: "POST", body: fd });
       if (res.ok) {
@@ -335,6 +341,8 @@ export default function BuilderPreview() {
         setStatus("done");
         // Meta: the free-preview request. Same event ID as the server's copy, so it counts once.
         if (newId) track("Lead", { content_name: plan }, `lead-${newId}`);
+        // Google Analytics: the free-preview request. Only the product picked, never the child's or parent's details.
+        gaEvent("generate_lead", { lead_source: "free_preview", product: plan });
         return;
       }
       setStatus("idle");
@@ -493,7 +501,16 @@ export default function BuilderPreview() {
                             href={payHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={() => track("InitiateCheckout", { value: chosenNow, currency: "USD", content_name: plan }, orderId ? `ic-${orderId}` : undefined)}
+                            onClick={(e) => {
+                              track("InitiateCheckout", { value: chosenNow, currency: "USD", content_name: plan }, orderId ? `ic-${orderId}` : undefined);
+                              gaEvent("begin_checkout", { value: chosenNow, currency: "USD", product: plan });
+                              // This link holds the parent's email. With Analytics on, open it from here so Google's
+                              // automatic link-click tracking never sees the email in the address.
+                              if (window.gtag) {
+                                e.preventDefault();
+                                window.open(payHref, "_blank", "noopener,noreferrer");
+                              }
+                            }}
                             className="comic-font mt-3 inline-block rounded-xl border-2 border-black bg-yellow-300 px-5 py-2.5 text-2xl tracking-wide text-black shadow-[4px_4px_0_#000] transition hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
                           >
                             Pay for your comic →

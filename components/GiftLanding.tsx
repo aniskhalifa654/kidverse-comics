@@ -176,6 +176,19 @@ export default function GiftLanding({ path, eyebrow, title, intro, whyTitle, why
               Make one starring your child →
             </a>
           </div>
+          <nav aria-label="More gift ideas" className="mt-10 text-center text-sm">
+            <p className="font-extrabold text-white">More ideas</p>
+            <p className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-2">
+              {others.map((p) => (
+                <a key={p.path} className="underline decoration-yellow-300 decoration-2 underline-offset-4" href={p.path}>
+                  {p.label}
+                </a>
+              ))}
+              <a className="underline decoration-yellow-300 decoration-2 underline-offset-4" href="/#samples">
+                See the sample books
+              </a>
+            </p>
+          </nav>
         </section>
       </main>
 

@@ -3,8 +3,9 @@ import "@fontsource/bangers/latin-400.css";
 import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import "./globals.css";
 import { SITE } from "@/lib/config";
-import { GOOGLE_SITE_VERIFICATION, ORGANIZATION_LD, jsonLd } from "@/lib/seo";
+import { GOOGLE_SITE_VERIFICATION, ORGANIZATION_LD, WEBSITE_LD, jsonLd } from "@/lib/seo";
 import MetaPixel from "@/components/MetaPixel";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 const TITLE = "Personalized Superhero Comic Book for Kids | KidVerse Comics";
 const DESCRIPTION =
@@ -42,9 +43,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ORGANIZATION_LD) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ORGANIZATION_LD, WEBSITE_LD) }} />
         {children}
         <MetaPixel />
+        <GoogleAnalytics />
       </body>
     </html>
   );
