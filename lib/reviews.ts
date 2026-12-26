@@ -99,3 +99,11 @@ export function shownPrefix(url: string): string {
   const host = new URL(url).hostname;
   return host === "kidversecomics.com" || host === "www.kidversecomics.com" ? "reviews/shown/" : "reviews/test-shown/";
 }
+
+/**
+ * Reviews taken off the site by hand (by id). /api/reviews skips them and stops re-saving them,
+ * so the storage's 3-day rule deletes them. To bring one back, remove its id here.
+ */
+export const HIDDEN_REVIEW_IDS: readonly string[] = [
+  "my1xiyrueab2472f46", // Dec 24 2026 test review by Claude (name "Test"), shown by mistake
+];

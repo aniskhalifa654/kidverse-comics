@@ -6,7 +6,7 @@
  * shown review older than 20 hours, which starts its 3 days over, and shown reviews stay while the site gets visits.
  * Anis also has every review in his email, so one can always be shown again from there.
  */
-import { asReview, shownPrefix } from "../../lib/reviews";
+import { HIDDEN_REVIEW_IDS, asReview, shownPrefix } from "../../lib/reviews";
 import type { Review } from "../../lib/reviews";
 
 interface R2Object {
@@ -43,7 +43,7 @@ export async function onRequestGet(ctx: Ctx): Promise<Response> {
       if (!file) continue;
       const raw = await file.text();
       const r = asReview(JSON.parse(raw));
-      if (!r) continue;
+      if (!r || HIDDEN_REVIEW_IDS.includes(r.id)) continue;
       reviews.push(r);
       if (new Date(obj.uploaded).getTime() < old) {
         refresh.push(env.PHOTOS.put(obj.key, raw, { httpMetadata: { contentType: "application/json" } }));
