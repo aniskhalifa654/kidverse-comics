@@ -8,7 +8,7 @@ import { PRICES, SITE } from "@/lib/config";
  * Paste the code from Google Search Console here (the part inside content="..." of the HTML tag).
  * Empty = no verification tag on the page.
  */
-export const GOOGLE_SITE_VERIFICATION = "";
+export const GOOGLE_SITE_VERIFICATION = "0h2uNcd2l-q-6rMnSscAA0yt-4eZCiFjIpMw0vGD3I8";
 
 /** Gift pages. Each one sells the same real Kids comic, written for what that buyer searches for. */
 export const GIFT_PAGES = [
