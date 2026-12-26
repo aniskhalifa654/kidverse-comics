@@ -38,6 +38,28 @@ export const WEBSITE_LD = {
   publisher: { "@id": `${SITE.url}/#organization` },
 };
 
+/** True facts every offer shares: sent by email, free delivery, no change-of-mind returns. */
+const DIGITAL_OFFER_FACTS = {
+  // Digital PDF sent by email: free, no shipping.
+  shippingDetails: {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: "0.00", currency: "USD" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+      transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+    },
+  },
+  // Each comic is made for one child, so no change-of-mind returns. Fixes and refunds for problems are in the Terms.
+  hasMerchantReturnPolicy: {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "US",
+    returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+    merchantReturnLink: `${SITE.url}/terms/`,
+  },
+};
+
 export const PRODUCT_LD = {
   "@type": "Product",
   "@id": `${SITE.url}/#product`,
@@ -53,7 +75,9 @@ export const PRODUCT_LD = {
       price: PRICES.digital.toFixed(2),
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
       url: SITE.url,
+      ...DIGITAL_OFFER_FACTS,
     },
     {
       "@type": "Offer",
@@ -61,7 +85,9 @@ export const PRODUCT_LD = {
       price: PRICES.heroCard.toFixed(2),
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
       url: SITE.url,
+      ...DIGITAL_OFFER_FACTS,
     },
   ],
 };
